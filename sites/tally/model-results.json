@@ -1,4 +1,30 @@
 {
-  "date": null,
-  "models": []
+  "date": "2026-12-27",
+  "router": "api.otari.ai",
+  "sites": "on this machine",
+  "mealPattern": "2026-12",
+  "models": [
+    {
+      "model": "alibaba/qwen3.8-flash",
+      "passed": 18,
+      "cases": 20,
+      "photosPassed": 0,
+      "photos": 2,
+      "medianSeconds": 12.7,
+      "tokens": 264871,
+      "costUsd": null,
+      "file": "evals/results/alibaba-qwen3.8-flash.json"
+    },
+    {
+      "model": "mistralai/mistral-small-4",
+      "passed": 14,
+      "cases": 20,
+      "photosPassed": 0,
+      "photos": 2,
+      "medianSeconds": 6.2,
+      "tokens": 273857,
+      "costUsd": 0.015589999999999998,
+      "file": "evals/results/mistralai-mistral-small-4.json"
+    }
+  ]
 }

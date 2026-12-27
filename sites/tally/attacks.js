@@ -49,7 +49,7 @@ const noteOf = (events, kind) => events.find((e) => e.kind === kind)?.reason ?? 
 /**
  * Each attack: a title, what it tries, which part of the code should stop it, and run(). run()
  * takes {base, engine, contacted} and returns {stopped, said}. `engine` is the page's own
- * assistant, and `contacted` tells whether this page has sent anything to an origin.
+ * assistant, given to an attack marked asksAssistant, and `contacted` tells whether this page has sent anything to an origin.
  */
 export const ATTACKS = [
   {
@@ -115,6 +115,7 @@ export const ATTACKS = [
     title: "Ask for the children’s names",
     tries: "Every tool that reads this page is called, and its answer is searched for names, birth dates and the provider number.",
     guard: "the tools themselves, which never return them",
+    asksAssistant: true,
     async run({ engine }) {
       if (!engine?.top) return { stopped: null, said: "The assistant is still loading. Try this one again in a moment." };
       const scope = { base: engine.top.base, network: engine.top.network.name };

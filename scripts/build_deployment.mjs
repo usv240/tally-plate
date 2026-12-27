@@ -3,7 +3,9 @@
 //   node scripts/build_deployment.mjs --tally https://<a>.lambda-url.<region>.on.aws \
 //        --sponsor https://<b>.lambda-url.<region>.on.aws --desk https://<c>.lambda-url.<region>.on.aws
 //
-// The three sites link to each other, so each build needs all three origins.
+// The three sites link to each other, so each build needs all three origins. With CloudFront in front of
+// the functions, give its three addresses and --forward: a visitor who opens a function's own address
+// is then sent on to the site's.
 //
 // The sources in sites/ name the addresses the sites have on this machine, and this script
 // leaves them alone, so the local tests keep running. For each site it copies the site and
@@ -191,6 +193,7 @@ async function buildSite(name, origins, outRoot) {
 
   writeFileSync(join(out, "preload.json"), `${JSON.stringify(preloadsOf(site), null, 2)}\n`);
   packInto(join(out, "packed"), site);
+  if (process.argv.includes("--forward")) writeFileSync(join(out, "home.json"), `${JSON.stringify({ origin: origins[name] })}\n`);
   // The Desk signs the API keys it issues. Its secret is made once on this machine, kept
   // outside the served folders and out of every log, and travels in the private package.
   if (name === "desk") writeFileSync(join(out, "key-secret.json"), `${JSON.stringify({ secret: keySecret() })}\n`);

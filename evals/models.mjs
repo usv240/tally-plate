@@ -8,6 +8,7 @@
 //                      from other makers that the router lists for your key
 //   --router <url>     any OpenAI-compatible router. Default: hosted Otari
 //   --list             print the models that would be asked, and stop
+//   --summary          ask nothing: write the summary again from the saved results. Needs no key
 //   Every other option goes to evals/model.mjs unchanged: --only, --parallel, --tally, ...
 //
 // Each model's answers and marks go to evals/results/<model>.json, as with evals/model.mjs.
@@ -19,7 +20,7 @@
 //
 // Needs Node 22+, Chrome, and the three sites running (README, "Run it").
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -101,11 +102,33 @@ export function lineOf(saved) {
   };
 }
 
+/** Whether the router ever let the model answer. Without funds it refuses each call, which says nothing of the model. */
+export const answered = (saved) => saved.tokens > 0;
+
+/** Write the summary the page reads, from the saved results of one run. */
+function save(results) {
+  const [{ date, router, sites, mealPattern }] = results;
+  const summary = { date, router, sites, mealPattern, models: results.map(lineOf) };
+  const text = `${JSON.stringify(summary, null, 2)}\n`;
+  mkdirSync(join(root, "evals", "results"), { recursive: true });
+  writeFileSync(join(root, "evals", "results", "summary.json"), text);
+  writeFileSync(join(root, "sites", "tally", "model-results.json"), text);
+  console.log(`\n${sentenceOf(summary)}`);
+  console.log("Saved to evals/results/summary.json and sites/tally/model-results.json. Neither holds a key.");
+}
+
 /** The sentence for the submission form. */
 export const sentenceOf = ({ date, models }) =>
   `On ${date}, real models answered the same questions through Otari: ${models.map((one) => `${one.model} got ${one.passed} of ${one.cases} right, ${one.photosPassed} of ${one.photos} of them from a photo`).join("; ")}.`;
 
 async function main() {
+  if (args.includes("--summary")) {
+    const folder = join(root, "evals", "results");
+    const all = readdirSync(folder).filter((name) => name !== "summary.json").map((name) => JSON.parse(readFileSync(join(folder, name), "utf8")));
+    const date = all.map((one) => one.date).sort().at(-1);
+    save(all.filter((one) => one.date === date && answered(one)).sort((a, b) => b.passed - a.passed));
+    return;
+  }
   if (!KEY) {
     console.error("Set OTARI_API_KEY to your own key first. See the top of this file.");
     process.exit(2);
@@ -117,7 +140,6 @@ async function main() {
   const passed = args.filter((arg, at) => !["--models", "--list"].includes(arg) && args[at - 1] !== "--models");
   const began = Date.now();
   const lines = [];
-  let last = null;
   for (const model of models) {
     console.log(`\n${model}`);
     const { status } = spawnSync(process.execPath, [join(root, "evals", "model.mjs"), "--model", model, ...passed], { stdio: "inherit", env: process.env });
@@ -127,20 +149,18 @@ async function main() {
       console.error(`${model} gave no result, so it is left out of the summary.`);
       continue;
     }
-    last = JSON.parse(readFileSync(file, "utf8"));
-    lines.push(lineOf(last));
+    const saved = JSON.parse(readFileSync(file, "utf8"));
+    if (!answered(saved)) {
+      console.error(`The router never let ${model} answer, so it is left out of the summary. Its file says why.`);
+      continue;
+    }
+    lines.push(saved);
   }
   if (!lines.length) {
     console.error("No model gave a result, so nothing was saved.");
     process.exit(1);
   }
-  const summary = { date: last.date, router: last.router, sites: last.sites, mealPattern: last.mealPattern, models: lines };
-  const text = `${JSON.stringify(summary, null, 2)}\n`;
-  mkdirSync(join(root, "evals", "results"), { recursive: true });
-  writeFileSync(join(root, "evals", "results", "summary.json"), text);
-  writeFileSync(join(root, "sites", "tally", "model-results.json"), text);
-  console.log(`\n${sentenceOf(summary)}`);
-  console.log("Saved to evals/results/summary.json and sites/tally/model-results.json. Neither holds a key.");
+  save(lines);
   console.log("Tally Plate's page now shows these counts under \"Built with\". Deploy again to show them on the hosted site.");
 }
 

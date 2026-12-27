@@ -6,6 +6,17 @@ import { askAssistant, el } from "./ui/ui.js";
 
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+/**
+ * The page's own assistant, which the runtime puts here once its network has loaded.
+ *
+ * :param ms: How long to wait for it. A visitor can press the button before it is there.
+ * :return: The engine, or undefined when it did not load in that time.
+ */
+async function assistant(ms = 20000) {
+  for (const end = performance.now() + ms; !window.__nsweb?.engine?.top && performance.now() < end; ) await pause(100);
+  return window.__nsweb?.engine;
+}
+
 export class BreakView {
   static stopped = new Set();
   static tried = new Set();
@@ -48,8 +59,7 @@ export class BreakView {
     try {
       result = await attack.run({
         base: new URL("./", document.baseURI).href,
-        // The runtime puts its engine here once the assistant has loaded.
-        engine: window.__nsweb?.engine,
+        engine: attack.asksAssistant ? await assistant() : undefined,
         contacted: (origin) => Ledger.rows.has(origin),
       });
     } catch (error) {

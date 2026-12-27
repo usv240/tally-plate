@@ -2,13 +2,13 @@
 
 No key and no account are needed. With no key, a script in your browser stands in for the model, and the page says so in its status line, in the chat's first message and in the runtime's "MOCK LLM" badge. Every verdict and every amount is worked out by code either way.
 
-The same route is one page on the live site: https://77czgkvldffc5c3gzmnxrgwaqe0wxggy.lambda-url.us-east-1.on.aws/judge.html
+The same route is one page on the live site: https://d1bza2f3po9ywo.cloudfront.net/judge.html
 
 | The three sites | Address |
 | --- | --- |
-| Tally Plate, for the provider | https://77czgkvldffc5c3gzmnxrgwaqe0wxggy.lambda-url.us-east-1.on.aws/ |
-| Wren Hill Food Program, the sponsor | https://mhybw3zmub7h57jsrx36jo2ue40gspbh.lambda-url.us-east-1.on.aws/ |
-| Meal Pattern Desk, the rulebook | https://znxpw6jy4emvo4lnkxo66h42yq0yiqof.lambda-url.us-east-1.on.aws/ |
+| Tally Plate, for the provider | https://d1bza2f3po9ywo.cloudfront.net/ |
+| Wren Hill Food Program, the sponsor | https://d16m9p98cgbxru.cloudfront.net/ |
+| Meal Pattern Desk, the rulebook | https://d1gj9po1mr91do.cloudfront.net/ |
 
 Every page has a "View as" switch in its top bar, so you can move between the provider's side, the sponsor's side and the rulebook at any step.
 
@@ -67,6 +67,8 @@ What to expect: Meal Pattern Desk is an MCP server with seven tools at `/mcp`, a
 
 Under the chat on any of the three sites, open "Use your own AI model" and add your own key. The default route is Mozilla Otari. The key goes from your browser to the provider you pick and never to these sites' servers. With an Otari key, the receipt shows what each answer cost beside what the meal is worth.
 
+On December 27, 2026, two real models answered this page's 20 questions through Otari. `alibaba/qwen3.8-flash` got 18 right and `mistralai/mistral-small-4` got 14. Neither read the two photo questions, so to see a photo step, use the demo script or a model that accepts pictures. Every answer is in [evals/results/](../evals/results/).
+
 ## What is real and what is a demo
 
 - The home, its children and both sponsors are fictional. No step contacts a real person.
@@ -80,9 +82,10 @@ From the repository's folder, with Node 22 or later and Chrome installed:
 
 | Command | What it runs | Result on December 27, 2026 |
 | --- | --- | --- |
-| `npm test` | Unit tests | 446 pass |
-| `npm run test:browser` | Checks in a real Chrome, on the sites served from your machine | 121 pass |
+| `npm test` | Unit tests | 449 pass |
+| `npm run test:browser` | Checks in a real Chrome, on the sites served from your machine | 122 pass |
 | `npm run test:stage1` | The organizers' Stage 1 checker, on four sites | PASS on all four |
+| Ten browser suites with the live addresses | The same checks against the hosted sites | 101 pass |
 
 Run the browser checks with nothing else heavy running on the machine. They wait on real pages, and a busy machine makes them time out.
 

@@ -7,7 +7,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { fileNameOf, lineOf, sentenceOf, twoOthers } from "../evals/models.mjs";
+import { answered, fileNameOf, lineOf, sentenceOf, twoOthers } from "../evals/models.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const shown = JSON.parse(readFileSync(join(root, "sites", "tally", "model-results.json"), "utf8"));
@@ -35,6 +35,12 @@ test("a model's line counts its photo questions apart", () => {
   assert.deepEqual([line.passed, line.cases, line.photosPassed, line.photos], [2, 3, 1, 2]);
   assert.equal(line.file, "evals/results/maker-a-model.json");
   assert.match(sentenceOf({ date: "2026-12-28", models: [line] }), /maker\/a-model got 2 of 3 right, 1 of 2 of them from a photo/);
+});
+
+test("a model the router never let answer is left out of the summary", () => {
+  assert.equal(answered({ tokens: 0, passed: 0 }), false);
+  assert.equal(answered({ tokens: 9468, passed: 1 }), true);
+  assert.ok(shown.models.every((line) => line.tokens > 0));
 });
 
 test("the page shows a model's counts only when a saved run backs them", () => {

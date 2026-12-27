@@ -158,6 +158,12 @@ async function tallyChecks() {
     await tab.see("#break");
     await tab.shot("tally-break");
   });
+  await check("Pressed the moment the page opens, the button still runs all ten: the attack on the assistant waits for it.", async () => {
+    const early = await browser.open(`${TALLY}/`, 1280, 900);
+    await early.until(`document.querySelectorAll("#attacks .attack").length === 10`, "the list of attacks");
+    await early.click("#break-all");
+    await early.until(`/^10 of 10 stopped/.test(document.querySelector("#break-score").textContent)`, "the score", 30000);
+  });
   await check("The page's own count shows what the sponsor's site was asked for, and finds no name in it.", async () => {
     const heard = await tab.run(`[...document.querySelectorAll("#ledger-rows .on")].map((row) => row.textContent).join(" | ")`);
     assert.match(heard, /Wren Hill Food Program.*Asked/);

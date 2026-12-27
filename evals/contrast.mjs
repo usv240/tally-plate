@@ -76,6 +76,8 @@ function readable(what, tab) {
     for (const theme of ["light", "dark"]) {
       await tab.run(`document.documentElement.dataset.theme = "${theme}"`);
       await sleep(900); // the strokes and the colours take up to 760 ms to change
+      // Four tabs share one Chrome, and a tab behind the others can still be half way. Take each change to its end.
+      await tab.run(`document.getAnimations().filter((one) => one instanceof CSSTransition).forEach((one) => one.finish())`);
       faint.push(...(await tab.run(`(${faintText})()`)).map((line) => `${theme}: ${line}`));
     }
     if (faint.length) throw new Error(faint.join("\n        "));

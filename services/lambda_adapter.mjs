@@ -48,6 +48,45 @@ function packed(method, path, accepts, reply, isText) {
   return { encoding, bytes };
 }
 
+/** The header CloudFront is set up to add, so the function knows a request came through it. */
+const THROUGH = "x-through-cloudfront";
+
+/** The site's address in front of this function, from home.json in the package, or null without one. */
+function homeAddress() {
+  try {
+    return JSON.parse(readFileSync(new URL("../home.json", import.meta.url), "utf8")).origin;
+  } catch {
+    return null;
+  }
+}
+const HOME = homeAddress();
+
+/**
+ * How long CloudFront may keep a reply (s-maxage). A browser ignores that part and does as before. A
+ * release tells CloudFront to drop what it holds, so a day here never shows an old page.
+ */
+export function keptAtEdge(cacheControl) {
+  if (cacheControl === "no-cache") return "public, max-age=0, must-revalidate, s-maxage=86400";
+  if (cacheControl === "public, max-age=300") return "public, max-age=300, s-maxage=86400";
+  return cacheControl;
+}
+
+/**
+ * Send a request made to the function's own address on to the site's address, with its path and query.
+ *
+ * :return: The Lambda reply, or null when the request is already where it should be.
+ */
+export function forwarded(event, method, path, home = HOME) {
+  if (!home || method === "OPTIONS" || event?.headers?.[THROUGH]) return null;
+  const query = event?.rawQueryString ? `?${event.rawQueryString}` : "";
+  return {
+    statusCode: 308,
+    headers: { Location: `${home}${path}${query}`, "Cache-Control": "no-store", "Access-Control-Allow-Origin": "*" },
+    body: "",
+    isBase64Encoded: false,
+  };
+}
+
 /**
  * :param event: The function URL event (payload format 2.0).
  * :param respond: async ({method, path, body, headers}) => {status, headers, body}.
@@ -56,12 +95,17 @@ function packed(method, path, accepts, reply, isText) {
 export async function answer(event, respond) {
   const method = event?.requestContext?.http?.method || "GET";
   const path = event?.rawPath || "/";
+  const elsewhere = forwarded(event, method, path);
+  if (elsewhere) return elsewhere;
   const raw = event?.body || "";
   const body = event?.isBase64Encoded ? Buffer.from(raw, "base64").toString("utf8") : raw;
   // Function URLs send header names in lower case.
   const reply = await respond({ method, path, body, headers: event?.headers || {} });
   const isText = typeof reply.body === "string" || TEXT.test(reply.headers["Content-Type"] || "");
   const small = packed(method, path, String(event?.headers?.["accept-encoding"] || ""), reply, isText);
+  if (event?.headers?.[THROUGH] && reply.status === 200 && reply.headers["Cache-Control"]) {
+    reply.headers = { ...reply.headers, "Cache-Control": keptAtEdge(reply.headers["Cache-Control"]) };
+  }
   if (small) {
     return {
       statusCode: reply.status,

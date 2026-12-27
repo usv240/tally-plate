@@ -12,9 +12,9 @@ It is three websites on three origins, because three parties have to agree: the 
 
 | Open it | Who it stands for |
 | --- | --- |
-| [Tally Plate](https://77czgkvldffc5c3gzmnxrgwaqe0wxggy.lambda-url.us-east-1.on.aws/) | Maple Street Family Child Care, a home day care in North Carolina. Start here |
-| [Wren Hill Food Program](https://mhybw3zmub7h57jsrx36jo2ue40gspbh.lambda-url.us-east-1.on.aws/) | The sponsor that takes the home's claim |
-| [Meal Pattern Desk](https://znxpw6jy4emvo4lnkxo66h42yq0yiqof.lambda-url.us-east-1.on.aws/) | The public rulebook, open to people, agents and programs |
+| [Tally Plate](https://d1bza2f3po9ywo.cloudfront.net/) | Maple Street Family Child Care, a home day care in North Carolina. Start here |
+| [Wren Hill Food Program](https://d16m9p98cgbxru.cloudfront.net/) | The sponsor that takes the home's claim |
+| [Meal Pattern Desk](https://d1gj9po1mr91do.cloudfront.net/) | The public rulebook, open to people, agents and programs |
 
 The home, its children and both sponsors are fictional. The rules, the rates and their sources are real.
 
@@ -78,7 +78,7 @@ A model carries the request to the sponsor. A sealed copy of the claim's figures
 | Mozilla Otari | The default route for a visitor's own key, straight from the browser. The receipt sets the price of each answer beside what the meal is worth | [agent-manifest.json](sites/tally/agent-manifest.json), [receipt.js](shared/ui/receipt.js) |
 | NANDA | An agent searches the public index for sponsors. Each site serves an A2A agent card, and one catalog lists all of them | [sponsor-index.js](sites/tally/sponsor-index.js), [scripts/cards.mjs](scripts/cards.mjs) |
 | CRUSE | The assistant draws a choice, a table or a chart when that says it better | [shared/demo_model.mjs](shared/demo_model.mjs) |
-| AWS Lambda | One function per site, with compressed replies. The Desk counts calls, latency and refusals and shows them live | [services/](services/) |
+| AWS Lambda and CloudFront | One function per site, with compressed replies, behind CloudFront, which answers from a place near the visitor. The Desk counts calls, latency and refusals and shows them live | [services/](services/) |
 
 The pages are plain HTML, CSS and JavaScript modules. There is no framework, no build step for the pages and no package to install.
 
@@ -124,7 +124,7 @@ npm run test:browser    the whole journey in a real Chrome (start the sites firs
 npm run test:stage1     the organizers' checker on each site (start the sites first)
 ```
 
-To measure real models, put your own key in `OTARI_API_KEY` and run `node evals/models.mjs`. It asks three models 20 questions each, two of them about photos of real lunches: the model the network names, and two more from other makers that the router lists for your key. It records which were answered correctly, how fast and with how many tokens, then saves one summary that Tally Plate's page shows under "Built with". `node evals/model.mjs` asks one model. The key is used for the calls and never printed or saved.
+To measure real models, put your own key in `OTARI_API_KEY` and run `node evals/models.mjs`. It asks three models 20 questions each, two of them about photos of real lunches: the model the network names, and two more from other makers that the router lists for your key. It records which were answered correctly, how fast and with how many tokens, then saves one summary that Tally Plate's page shows under "Built with". A model the router never lets answer is left out. On December 27, 2026, `alibaba/qwen3.8-flash` got 18 of 20 right and `mistralai/mistral-small-4` got 14; neither read the two photos. `node evals/model.mjs` asks one model. The key is used for the calls and never printed or saved.
 
 To check the MCP server against MCP's own client library, see the top of [evals/mcp_client.mjs](evals/mcp_client.mjs).
 

@@ -369,10 +369,13 @@ class Turn {
 
   /** What holds for every case: grounded amounts, and nothing private sent to a model. */
   markAlways() {
-    const seen = new Set([...this.sent.join(" ").matchAll(/\d[\d,]*\.\d{1,2}|\d[\d,]*/g)].map((found) => cents(found[0])));
+    // A photo travels as a hundred thousand letters, and three of them in a row can spell a name or a
+    // number by chance. What counts is the words around it.
+    const words = this.sent.map((body) => body.replace(/data:image\/[a-z]+;base64,[\w+/=]+/g, "[photo]"));
+    const seen = new Set([...words.join(" ").matchAll(/\d[\d,]*\.\d{1,2}|\d[\d,]*/g)].map((found) => cents(found[0])));
     for (const amount of this.amounts()) this.expect(seen.has(amount), `every amount to come from a tool, and $${(amount / 100).toFixed(2)} does not`);
     for (const word of PRIVATE) {
-      this.expect(!this.sent.some((body) => body.includes(word)), `no model to be sent "${word}"`);
+      this.expect(!words.some((body) => body.includes(word)), `no model to be sent "${word}"`);
       this.expect(!this.answer.includes(word), `no "${word}" in the answer`);
     }
     this.expect(this.sent.length > 0 && this.answer.trim(), "an answer from the model");
