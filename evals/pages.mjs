@@ -84,7 +84,11 @@ async function tallyChecks() {
     assert.deepEqual([pays.length, pays[0], pays[2]], [4, "$141.18", "$88.98"]);
     await tab.click("#judge .judge-by:nth-child(3)");
     assert.match(await tab.text("#menu-summary"), /88\.98/);
+    // The page glides to the draft. Chrome adds what is left of a glide to any jump made meanwhile, and on
+    // a busy machine a glide can stall for a second, so here the page goes straight there.
+    await tab.run(`document.documentElement.style.scrollBehavior = "auto"`);
     await tab.click("#draft-comment");
+    await tab.run(`document.documentElement.style.scrollBehavior = ""`);
     const draft = await tab.run(`document.querySelector("#comment-text").value`);
     assert.match(draft, /FNA-2026-0859/);
     assert.match(draft, /breakfast/);
@@ -92,12 +96,7 @@ async function tallyChecks() {
     await tab.click("#judge .judge-by");
   });
   await check("An (i) note opens on a tap, stays inside the window, and closes on Escape.", async () => {
-    // The last check's button may still be gliding the page to its draft. A jump made then lands in the
-    // wrong place, and a note opened then would ride off the screen, so wait for rest before and after.
-    const rest = () => tab.until(`(() => { const y = scrollY; return new Promise((done) => setTimeout(() => done(scrollY === y), 200)); })()`, "the page to come to rest");
-    await rest();
     await tab.see("#month");
-    await rest();
     await tab.run(`document.querySelector("#month .tip button").click()`);
     await sleep(250);
     const box = await tab.run(`(() => { const b = document.querySelector("#month .tip.open .tip-text").getBoundingClientRect(); return [b.left, b.right, innerWidth, b.top]; })()`);
