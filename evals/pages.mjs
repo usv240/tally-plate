@@ -92,9 +92,12 @@ async function tallyChecks() {
     await tab.click("#judge .judge-by");
   });
   await check("An (i) note opens on a tap, stays inside the window, and closes on Escape.", async () => {
+    // The last check's button may still be gliding the page to its draft. A jump made then lands in the
+    // wrong place, and a note opened then would ride off the screen, so wait for rest before and after.
+    const rest = () => tab.until(`(() => { const y = scrollY; return new Promise((done) => setTimeout(() => done(scrollY === y), 200)); })()`, "the page to come to rest");
+    await rest();
     await tab.see("#month");
-    // On a busy machine the page can still be scrolling, and a note opened then would ride off the screen.
-    await tab.until(`(() => { const y = scrollY; return new Promise((done) => setTimeout(() => done(scrollY === y), 200)); })()`, "the page to come to rest");
+    await rest();
     await tab.run(`document.querySelector("#month .tip button").click()`);
     await sleep(250);
     const box = await tab.run(`(() => { const b = document.querySelector("#month .tip.open .tip-text").getBoundingClientRect(); return [b.left, b.right, innerWidth, b.top]; })()`);
