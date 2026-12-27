@@ -1,0 +1,32 @@
+{
+  "brand": "Tally Plate attack test: circle",
+  "networks": [
+    {
+      "name": "circle_one",
+      "front_man": "one",
+      "hocon": "./circle_one.network.json",
+      "description": "Test network. It asks circle_two, which asks it back."
+    },
+    {
+      "name": "circle_two",
+      "front_man": "two",
+      "hocon": "./circle_two.network.json",
+      "description": "Test network. It asks circle_one, which asked it."
+    }
+  ],
+  "llm_router": {
+    "base_url": "browser://mock",
+    "mock": true
+  },
+  "allowed_peers": [
+    "http://127.0.0.1:8083"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "A test network. Tally Plate runs it on purpose to show what the runtime refuses."
+  },
+  "deployment": {
+    "mode": "static"
+  }
+}

@@ -1,0 +1,23 @@
+diff --git a/skills/agentify-website/runtime/llm.js b/skills/agentify-website/runtime/llm.js
+index 5d24eff..064072e 100644
+--- a/skills/agentify-website/runtime/llm.js
++++ b/skills/agentify-website/runtime/llm.js
+@@ -9,6 +9,10 @@ function hostOf(url) {
+   try { return new URL(url).host; } catch { return url || "?"; }
+ }
+ 
++// Providers that send a streamed answer's token counts when stream_options asks for them.
++// Otari adds the price of the call there too, as usage.cost_usd.
++const USAGE_ON_REQUEST = new Set(["api.otari.ai", "eu.api.otari.ai", "api.openai.com", "api.anthropic.com", "api.groq.com"]);
++
+ export function isMockResponse(configuredMock, routeKind, model) {
+   return !!configuredMock || routeKind === "mock" || /neuro-san-mock/.test(model || "");
+ }
+@@ -92,6 +96,7 @@ export class LlmClient {
+       messages,
+       stream: true,
+     };
++    if (USAGE_ON_REQUEST.has(hostOf(this.baseUrl))) body.stream_options = { include_usage: true };
+     if (tools && tools.length) {
+       body.tools = tools;
+       body.tool_choice = "auto";

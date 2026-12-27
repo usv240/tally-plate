@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "meal_pattern_desk",
+      "front_man": "rulebook_assistant",
+      "aliases": [
+        "meal_pattern_desk",
+        "rulebook_assistant"
+      ],
+      "url": "meal_pattern_desk"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

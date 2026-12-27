@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "tally_plate",
+      "front_man": "tally_assistant",
+      "aliases": [
+        "tally_plate",
+        "tally_assistant"
+      ],
+      "url": "tally_plate"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

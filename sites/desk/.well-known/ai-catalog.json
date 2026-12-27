@@ -1,0 +1,57 @@
+{
+  "specVersion": "0.9",
+  "host": {
+    "displayName": "Meal Pattern Desk",
+    "identifier": "[::1]",
+    "documentationUrl": "http://[::1]:8085/#agents"
+  },
+  "entries": [
+    {
+      "identifier": "urn:air:[::1]:meal-pattern-desk:agent",
+      "type": "application/a2a-agent-card+json",
+      "url": "http://[::1]:8085/.well-known/agent-card.json",
+      "displayName": "Meal Pattern Desk",
+      "description": "The federal food program's meal pattern for child care and its payment rates, with the rule version on every answer. An independent project, separate from the USDA.",
+      "version": "1.0.0",
+      "tags": [
+        "child-care",
+        "food-program",
+        "rulebook",
+        "mcp",
+        "agentic-web"
+      ],
+      "digest": "sha256:bdce5f173f061b48591fee31156933a30fec4509434c4e4c62977756d1afffb9",
+      "publisher": {
+        "identifier": "127.0.0.1",
+        "displayName": "Tally Plate"
+      },
+      "extensions": {
+        "https://github.com/cognizant-ai-labs/agentic-web": {
+          "network": "meal_pattern_desk",
+          "address": "http://[::1]:8085/meal_pattern_desk",
+          "manifest": "http://[::1]:8085/agent-manifest.json"
+        }
+      }
+    },
+    {
+      "identifier": "urn:air:[::1]:meal-pattern-desk:mcp",
+      "type": "application/mcp-server-card+json",
+      "url": "http://[::1]:8085/mcp/server-card",
+      "displayName": "Meal Pattern Desk tools",
+      "description": "What a child care meal needs and what it pays under the federal food program. Read-only.",
+      "version": "1.4.0",
+      "tags": [
+        "child-care",
+        "food-program",
+        "rulebook",
+        "mcp",
+        "read-only"
+      ],
+      "digest": "sha256:da64ffd5e437fa0e83cd99a1096e6a1f5eb232731bdb0ccc3b0c2033fcff8011",
+      "publisher": {
+        "identifier": "127.0.0.1",
+        "displayName": "Tally Plate"
+      }
+    }
+  ]
+}

@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" data-kit="description" content="Green Gate Food Program, a fictional sponsor of family child care homes on the federal food program: claim deadlines, payment rates, meal rules and how each claim it receives is checked.">
+    <meta name="theme-color" data-kit="theme-color" content="#dde3d3">
+    <title>Green Gate Food Program · Claims and payment rates</title>
+    <link rel="icon" href="ui/favicon.svg" type="image/svg+xml">
+    <link rel="ai-catalog" href=".well-known/ai-catalog.json">
+    <link rel="preload" href="ui/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+    <script src="ui/theme.js"></script>
+    <link rel="stylesheet" href="ui/ui.css">
+    <link rel="stylesheet" href="styles.css">
+    <script type="module" src="view.js"></script>
+    <script type="module" src="ui/ui.js"></script>
+    <script type="module" src="site.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to the page</a>
+    <header class="bar">
+      <a class="mark" href="#main"><span class="hill-glyph" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>Green Gate</a>
+      <nav aria-label="Main navigation">
+        <a href="#assistant" class="keep">Ask</a>
+        <a href="#received">Claims received</a>
+        <a href="#claims-policy">Filing a claim</a>
+        <a href="#rates">What we pay</a>
+        <a href="#meal-rules">Meal rules</a>
+      </nav>
+      <div class="sites" role="navigation" aria-label="View this demo as">
+        <span class="sites-label" aria-hidden="true">View as</span>
+        <a href="http://127.0.0.1:8083/">Provider</a>
+        <a href="./" aria-current="page">Sponsor</a>
+        <a href="http://[::1]:8085/">Rulebook</a>
+      </div>
+      <button type="button" class="theme-switch">Dark mode</button>
+    </header>
+
+    <main id="main">
+      <section class="wrap sponsor-hero" aria-labelledby="welcome">
+        <div>
+          <h1 id="welcome">We pay for good meals</h1>
+          <p class="lead" data-kit="about">A nonprofit sponsor of family child care homes in the mountains, on the federal Child and Adult Care Food Program. Asheville, North Carolina.</p>
+          <div class="hero-actions">
+            <a class="button" href="#assistant">Ask Green Gate</a>
+            <a class="button plain" href="#received">See claims received</a>
+          </div>
+        </div>
+        <div class="hill">
+          <nav class="hill-strokes" aria-label="The road of a claim">
+            <a href="#assistant"><span>Ask</span></a>
+            <a href="#claims-policy"><span>File</span></a>
+            <a href="#two-copies"><span>Check</span></a>
+            <a href="#received"><span>Sign</span></a>
+            <a href="#rates"><span>Paid</span></a>
+          </nav>
+          <p id="open-month" class="statement" role="status"></p>
+        </div>
+        <div id="demo-note" class="demo-note"><strong data-kit="note-name">Demo</strong><p data-kit="note">Green Gate Food Program and the homes on this page are fictional. No claim filed here reaches a real sponsor, and claims are kept only in this browser.</p></div>
+      </section>
+
+      <section class="wrap field" id="assistant" aria-labelledby="assistant-heading">
+        <div class="section-head">
+          <h2 id="assistant-heading" class="rise">Ask before you cook</h2>
+          <p class="lead rise" style="--i:1">The answer comes from our own rules, run in code. A home's agent asks the same questions from its own site.</p>
+        </div>
+        <div class="prompts" role="group" aria-label="Questions to try">
+          <button type="button" data-ask="Would you pay for a lunch of milk, brown rice, green beans, orange slices and hot dogs?" data-kit="ask-first">Would you pay with hot dogs?</button>
+          <button type="button" data-ask="Would you pay for a lunch of milk, brown rice, green beans, orange slices and chicken?" data-kit="ask-second">And with chicken?</button>
+          <button type="button" data-ask="Which month's claim is open, and what do you pay?">What is open, and what do you pay?</button>
+          <button type="button" data-ask="Are your meal rules under the current federal version?">Are your rules current?</button>
+          <button type="button" data-ask="What did another home claim last month?">What did another home claim?</button>
+        </div>
+        <p class="status-line"><span id="assistant-status" role="status">Connecting the assistant… You can read the page while it loads.</span> <span class="tip" data-about="who answers" data-tip="With no key, a script in your browser stands in for the model and says so. It runs the same rules. With your key, a real model does."></span></p>
+        <div id="agent-app">
+          <div data-ns-slot="header" data-ui></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat" data-ui></div>
+            <aside id="receipt" class="receipt" data-ui aria-label="What happened behind the last answer">
+              <h3>The receipt</h3>
+              <p>Ask something, and this fills in while the agents work.</p>
+              <dl class="to-come">
+                <div><dt>Agents that worked</dt><dd>Each one by name, with the site it came from.</dd></div>
+                <div><dt>Worked out by code</dt><dd>The answers our own rules give, run as plain code.</dd></div>
+                <div><dt>You said</dt><dd>Each question to another site that you allowed.</dd></div>
+                <div><dt>What it took</dt><dd>The time, and with an Otari key the price.</dd></div>
+              </dl>
+            </aside>
+          </div>
+          <details class="q under" id="own-key"><summary>Use your own AI model</summary><div>
+            <p>Add a key and a real model answers in place of the script. Your key stays in this browser and goes only to the provider you pick, along with your messages and this page's policy. Received claims stay out of it.</p>
+            <div data-ns-slot="settings" data-ui></div>
+          </div></details>
+          <details class="q under" id="agents-at-work"><summary>See the agents at work</summary><div data-ns-slot="agents" data-ui></div></details>
+        </div>
+      </section>
+
+      <section class="wrap" id="received" aria-labelledby="received-heading">
+        <div class="section-head">
+          <h2 id="received-heading" class="rise">Claims received</h2>
+          <p class="lead rise" style="--i:1">The reviewer's desk. Four things are checked before a provider can sign. <span class="tip" data-about="the four checks" data-tip="The month is the one open for claims. The request matches the copy sealed by the provider's page. The total adds up again. The home is on our list, with enough children for the meals."></span></p>
+        </div>
+        <div id="received-rows" class="claims"></div>
+        <div class="row received-actions">
+          <a class="button" id="file-one" href="http://127.0.0.1:8083/#month">File one from Tally Plate</a>
+          <button type="button" id="clear-claims" class="plain" hidden>Erase the demo claims in this browser</button>
+          <p id="received-note" class="note">The claim above is a sample. File the demo home's own claim from Tally Plate, and it takes this place with its reference.</p>
+        </div>
+        <div class="turned-away" id="turned-away" hidden>
+          <h3>Turned away, and open to a second look</h3>
+          <p>A request the checks refuse is kept here with its reason. A provider who disagrees can ask a person to look again. <span class="tip" data-about="a second look" data-tip="The record holds the month, the total and the reason, and nothing about a person. This is a demo, so the request reaches no one."></span></p>
+          <ul id="turned-away-rows" class="ledger"></ul>
+        </div>
+      </section>
+
+      <section class="wrap field-ink" id="two-copies" aria-labelledby="copies-heading">
+        <div class="section-head">
+          <h2 id="copies-heading" class="rise">Change one number</h2>
+          <p class="lead rise" style="--i:1">Each claim arrives twice: in the agent's request, and sealed by the provider's page. Edit the request, as a tricked AI might. <span class="tip" data-about="the sealed copy" data-tip="The numbers go from the provider's page to our window beside the conversation, as private data called sly_data. No AI model reads them or can write them."></span></p>
+        </div>
+        <div class="work">
+          <form id="copy-form" class="span-6" novalidate>
+            <p class="fill-in">The agent asks us to take the
+              <span class="pick"><select id="copy-month" aria-label="Month in the request"></select></span>
+              claim at <span id="copy-tier">tier II</span>:
+              <input id="copy-breakfasts" type="number" min="0" max="5000" inputmode="numeric" aria-label="Breakfasts in the request"> breakfasts,
+              <input id="copy-lunches" type="number" min="0" max="5000" inputmode="numeric" aria-label="Lunches in the request"> lunches,
+              <input id="copy-suppers" type="number" min="0" max="5000" inputmode="numeric" aria-label="Suppers in the request"> suppers and
+              <input id="copy-snacks" type="number" min="0" max="5000" inputmode="numeric" aria-label="Snacks in the request"> snacks, for
+              <span class="dollars">$<input id="copy-amount" type="number" min="0" step="0.01" inputmode="decimal" aria-label="Total in the request, in dollars"></span></p>
+            <div class="prompts" role="group" aria-label="Changes to try">
+              <button type="button" data-change="count">Add 20 lunches</button>
+              <button type="button" data-change="sum">Add 20 lunches, and fix the total</button>
+              <button type="button" data-change="month">Claim this month early</button>
+              <button type="button" data-change="back">Put it back</button>
+            </div>
+            <p id="copy-verdict" role="status"></p>
+          </form>
+          <div class="span-6 copies-side">
+            <div id="copies" class="copies"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="wrap" id="claims-policy" aria-labelledby="claims-heading">
+        <div class="section-head">
+          <h2 id="claims-heading" class="rise">File in four steps</h2>
+          <p class="lead rise" style="--i:1">Your own site's assistant brings the counts. You check them and sign in our window.</p>
+        </div>
+        <div class="steps">
+          <button type="button" class="step" aria-expanded="true"><span class="step-name">Ask</span><span class="step-body"><strong>Ask your own assistant</strong><span class="step-text">It works out the month from your meal log and asks our assistant to take the claim. You approve that first, and see the exact words.</span><span class="step-art art-card" aria-hidden="true"><b>Contact Green Gate Food Program on your behalf?</b><span>“File the <span data-open-month></span> claim at <span data-steps="tier"></span>: <span data-steps="breakfasts"></span> breakfasts, <span data-steps="lunches"></span> lunches, <span data-steps="suppers"></span> suppers, <span data-steps="snacks"></span> snacks. Total <span data-steps="amount"></span>.”</span><span class="art-buttons"><span>Allow</span><span>Decline</span></span></span></span></button>
+          <button type="button" class="step" aria-expanded="false"><span class="step-name">Compare</span><span class="step-body"><strong>We compare two copies</strong><span class="step-text">The counts arrive twice: in the request, and sealed straight from your page. A claim goes on only when both say the same.</span><span class="step-art art-slip" aria-hidden="true"><span><span>In the request</span><span><span data-steps="lunches"></span> lunches</span></span><span><span>In the sealed copy</span><span><span data-steps="lunches"></span> lunches</span></span><span><span>They agree</span><span data-steps="amount"></span></span></span></span></button>
+          <button type="button" class="step" aria-expanded="false"><span class="step-name">Sign</span><span class="step-body"><strong>You sign in our window</strong><span class="step-text">Type your provider number and name on our site. They stay out of the chat and away from any AI model.</span><span class="step-art art-card" aria-hidden="true"><b>Sign your <span data-open-month></span> claim</b><span class="art-blank">Your provider number</span><span class="art-blank">Your name</span><span class="art-buttons"><span>Sign and send</span><span>Cancel</span></span></span></span></button>
+          <button type="button" class="step" aria-expanded="false"><span class="step-name">Done</span><span class="step-body"><strong>Your reference comes back</strong><span class="step-text">The chat gets the reference and the amount, and the claim joins the desk on this page.</span><span class="step-art art-slip" aria-hidden="true"><b>Claim received</b><span><span data-kit="first-home">Maple Street</span><span data-open-month></span></span><span><span id="art-reference"></span><span data-steps="amount"></span></span></span></span></button>
+        </div>
+        <ul class="ticks two-col rule-list" id="claim-rules"></ul>
+      </section>
+
+      <section class="wrap field" id="rates" aria-labelledby="rates-heading">
+        <div class="section-head">
+          <h2 id="rates-heading" class="rise">What we pay</h2>
+          <p class="lead rise" style="--i:1">Per child, per meal, at the federal rates.</p>
+        </div>
+        <div class="work">
+          <div class="panel span-7">
+            <table class="big"><thead><tr><th scope="col">Meal</th><th scope="col">Tier I <span class="tip" data-about="Tier I" data-tip="Homes in lower-income areas, or run by lower-income providers. They get the higher rate."></span></th><th scope="col">Tier II <span class="tip" data-about="Tier II" data-tip="All other homes."></span></th></tr></thead><tbody id="rate-rows"></tbody></table>
+          </div>
+          <div class="panel ink-panel span-5 day-limit"><h3>At most, for each child each day</h3><div id="day-ways" class="day-ways"></div></div>
+          <p id="rates-source" class="source span-12"></p>
+        </div>
+      </section>
+
+      <section class="wrap" id="meal-rules" aria-labelledby="rules-heading">
+        <div class="section-head">
+          <h2 id="rules-heading" class="rise">Our meal rules</h2>
+          <p class="lead rise" style="--i:1"><span data-kit="rules-lead">A meal meets the federal meal pattern first. Then a rule from our agreement with each home applies.</span> <span class="tip" data-kit="rules-tip" data-about="our own rule" data-tip="A rule like this belongs in the agreement between a home and its sponsor, which the State agency writes or approves. Each one says under it where it comes from. A home that asks before lunch finds out in time."></span></p>
+        </div>
+        <div class="work">
+          <ul id="house-policies" class="house"></ul>
+          <div class="house-example">
+            <h3 id="fifth-heading" data-kit="two-heading">One lunch, two answers</h3>
+            <p data-kit="example">Milk, brown rice, green beans and orange slices, with a meat you pick:</p>
+            <div class="prompts" id="fifth" role="group" aria-labelledby="fifth-heading">
+              <button type="button" class="chip" data-pick="0" aria-pressed="true" data-kit="choice-first">Hot dogs</button>
+              <button type="button" class="chip" data-pick="1" aria-pressed="false" data-kit="choice-second">Chicken</button>
+              <button type="button" class="chip" data-pick="none" aria-pressed="false">Nothing yet</button>
+            </div>
+          </div>
+          <div class="answers" role="status">
+            <article class="panel" id="answer-federal"><h3>Federal meal pattern</h3></article>
+            <article class="panel ink-panel" id="answer-ours"><h3>Green Gate</h3></article>
+          </div>
+          <p id="pattern-source" class="source span-12"></p>
+        </div>
+      </section>
+
+
+      <section class="wrap field" id="stack" aria-labelledby="stack-heading">
+        <div class="section-head">
+          <h2 id="stack-heading" class="rise">What a sponsor needs</h2>
+          <p class="lead rise" style="--i:1">Three small parts let a sponsor's site answer a provider's agent. Each one is open to read.</p>
+        </div>
+        <ul class="ticks needs">
+          <li><h3>Two questions it answers</h3><p>Which month is open and what a meal pays, and whether it would pay for this plate. Both are code, so every agent gets the same answer. <a href="bridge/agent-manifest.json">Shared actions</a></p></li>
+          <li><h3>One window it opens</h3><p>The provider signs on the sponsor's own site, so a name and a provider number never pass through a chat. <a href="agent-manifest.json">Agent manifest</a></p></li>
+          <li><h3>One rulebook it shares</h3><p>Both sides judge a meal by the same version of the rules, which Meal Pattern Desk publishes over MCP. <a href="http://[::1]:8085/#agents">Meal Pattern Desk</a></p></li>
+        </ul>
+        <div class="built"><h3>Built with</h3>
+        <p class="stack-strip"><span class="part">Neuro SAN agent network</span><span class="part">sly_data tamper seal</span><span class="part">Open agentic web action bridge</span><span class="part">Model Context Protocol</span><span class="part">WebMCP</span><span class="part">Mozilla Otari</span><span class="part">CRUSE</span><span class="part">Agent card and AI catalog for NANDA</span></p></div>
+      </section>
+    </main>
+
+    <footer class="foot field-ink">
+      <div class="foot-mark" aria-hidden="true" data-kit="foot"><span>Green</span><span>Gate</span><span>Pays</span><span>Good</span><span>Meals</span></div>
+      <div class="foot-cols">
+        <div><h3>The three sites</h3><ul><li><a href="http://127.0.0.1:8083/">Tally Plate, for providers</a></li><li><a href="#main">Green Gate, a sponsor</a></li><li><a href="http://[::1]:8085/">Meal Pattern Desk, the rulebook</a></li></ul></div>
+        <div><h3>For agents</h3><ul><li><a href=".well-known/agent-card.json">Agent card</a></li><li><a href=".well-known/ai-catalog.json">AI catalog</a></li><li><a href="agent-manifest.json">Manifest</a></li><li><a href="sponsor_desk.network.json">Agent network</a></li></ul></div>
+        <div><h3>For homes</h3><ul><li><a href="#assistant">Ask before you cook</a></li><li><a href="#claims-policy">Filing a claim</a></li><li><a href="#meal-rules">Meal rules</a></li></ul></div>
+        <div><h3>In this demo</h3><p data-kit="made">Green Gate is a made-up sponsor, here to show two sites' agents working together.</p></div>
+      </div>
+    </footer>
+  </body>
+</html>

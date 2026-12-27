@@ -1,0 +1,24 @@
+{
+  "brand": "Tally Plate attack test: loop",
+  "networks": [
+    {
+      "name": "never_stops",
+      "front_man": "caller",
+      "hocon": "./never_stops.network.json",
+      "description": "Test network. Two helpers that keep asking each other for help."
+    }
+  ],
+  "llm_router": {
+    "base_url": "browser://mock",
+    "mock": true
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "A test network. Tally Plate runs it on purpose to show what the runtime refuses."
+  },
+  "deployment": {
+    "mode": "static"
+  }
+}

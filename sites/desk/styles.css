@@ -1,0 +1,174 @@
+/* Meal Pattern Desk's own parts. The shared look is in ui/ui.css. */
+
+.desk-hero { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); row-gap: clamp(32px, 5vw, 72px); align-items: end; }
+main > section.desk-hero:first-child { padding-top: clamp(48px, 9vh, 112px); }
+.desk-hero > div:first-child { grid-column: 1 / span 6; }
+.desk-hero .lead { margin-top: 32px; max-width: 32ch; }
+.desk-hero .demo-note { grid-column: 1 / -1; }
+
+/* Three strokes of the tally, each one a way in. The slant takes room at both sides. */
+.doors { grid-column: 7 / -1; display: flex; gap: clamp(8px, 1.2vw, 18px); height: clamp(320px, 56vh, 520px); margin-inline: clamp(20px, 3.4vh, 32px); transform: skewX(-7deg); }
+.doors a { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; padding: 26px 22px; background: var(--ink); color: var(--bg); text-decoration: none; transition: flex-grow 280ms var(--ease-in-out); }
+.doors a > * { transform: skewX(7deg); }
+.doors a:nth-child(2) { background: var(--ink-2); }
+.doors a:nth-child(3) { background: var(--surface-2); color: var(--ink); }
+.doors strong { font-size: var(--step-mid); font-weight: 600; letter-spacing: -0.03em; line-height: 1; }
+.doors span { font-size: var(--step-ui); line-height: 1.3; min-height: 3.9em; }
+@media (hover: hover) and (pointer: fine) { .doors a:hover, .doors a:focus-visible { flex-grow: 1.5; } }
+@media (max-width: 900px) {
+  .desk-hero > div:first-child, .doors { grid-column: 1 / -1; }
+  .doors { height: auto; flex-direction: column; margin-inline: 0; transform: none; }
+  .doors a > * { transform: none; }
+  .doors span { min-height: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .doors a { transition: none; } }
+
+/* A rule the last answer used. The note says it in words, so it does not rest on colour. */
+.used-note { display: block; width: fit-content; margin-top: 8px; padding: 4px 10px; background: var(--ink); color: var(--bg); font-size: var(--step-small); font-weight: 600; letter-spacing: 0; }
+.ink-panel .used-note, .field-ink .used-note { background: var(--bg); color: var(--ink); }
+tr.used > *, .meal.used { background: var(--surface-2); }
+tr .used-note { white-space: normal; max-width: 9em; }
+#version-line .used-note { display: inline-block; margin: 0 0 0 8px; }
+#daily-limit .used-note { margin-top: 12px; }
+:is(.meal, .stage, tr[id], #daily-limit, #version-line) { scroll-margin-top: 110px; }
+
+/* The assistant's tools come over MCP here, and the receipt says so. The runtime's own line
+   counts tools of another kind, which this page has no need of. */
+#agent-app .ns-action-status { display: none; }
+
+/* A real lunch. Each label is beside its food, and a part that is pressed is cut out of the photo. */
+.tray { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 28px var(--gap); margin-bottom: clamp(48px, 6vw, 88px); }
+.tray > * { grid-column: 1 / -1; }
+.tray h3 { font-size: var(--step-mid); letter-spacing: -0.025em; margin: 0 0 12px; }
+.tray-words p { max-width: 40ch; margin: 0; }
+.tray-picture { position: relative; }
+.tray-picture img { display: block; width: 100%; height: auto; }
+.tray-cuts { position: absolute; inset: 0 0 auto; width: 100%; height: auto; }
+.tray-cuts path { fill: var(--surface-2); stroke: var(--surface-2); stroke-width: 4; stroke-linejoin: round; opacity: 0; pointer-events: all; cursor: pointer; transition: opacity 180ms var(--ease-out); }
+.tray-parts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.tray-parts .chip { font-weight: 600; }
+.tray-parts .chip:not([aria-pressed="true"]) { background: var(--surface-2); }
+.tray-amount { margin: 0; font-size: var(--step-hero); font-weight: 600; letter-spacing: -0.055em; line-height: 0.9; font-variant-numeric: tabular-nums; }
+.tray-says { margin: 20px 0 0; min-height: 3.9em; max-width: 26ch; font-size: var(--step-lead); line-height: 1.3; letter-spacing: -0.015em; font-weight: 500; }
+@media (hover: hover) and (pointer: fine) { .tray-cuts path:hover { opacity: 0.45; } }
+.tray-cuts path.away { opacity: 1; }
+@media (min-width: 901px) {
+  .tray { grid-template-rows: auto 1fr; }
+  .tray-picture { grid-area: 1 / 1 / span 2 / span 7; }
+  .tray-words { grid-area: 1 / 8 / auto / -1; }
+  .tray-pays { grid-area: 2 / 8 / auto / -1; align-self: end; }
+  .tray-parts .chip { position: absolute; }
+  .tray-parts [data-part="milk"] { left: 87%; top: 15%; }
+  .tray-parts [data-part="meat_alt"] { right: 75%; top: 43%; }
+  .tray-parts [data-part="grain"] { left: 47%; top: 26%; }
+  .tray-parts [data-part="vegetable"] { right: 79%; top: 4%; }
+  .tray-parts [data-part="fruit"] { left: 66%; top: 58%; }
+}
+
+/* What each meal needs. A stroke is about as wide in every meal, so the widths compare too. */
+.meal-row { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 5fr) minmax(0, 5fr) minmax(210px, 2fr); gap: var(--gap); margin-bottom: var(--gap); }
+.meal { background: var(--surface); padding: clamp(20px, 1.8vw, 28px); transition: background-color 200ms ease; }
+.meal h3 { font-size: var(--step-mid); letter-spacing: -0.025em; margin: 0 0 22px; }
+.meal p { font-size: var(--step-ui); margin: 0; }
+.meal .also { margin-top: 12px; }
+.meal.used .tally.small .strike.on { outline-color: var(--surface-2); }
+@media (max-width: 1100px) { .meal-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .meal-row { grid-template-columns: minmax(0, 1fr); } .meal .tally.said { height: 170px; } }
+
+#milk-rows th { white-space: nowrap; }
+.fresh { display: flex; flex-direction: column; gap: 16px; }
+.fresh h3, .fresh p { margin: 0; }
+.fresh p:last-child { margin-top: auto; }
+.checks { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 32px clamp(24px, 4vw, 64px); }
+.checks h3 { margin-bottom: 12px; }
+.checks li { padding-block: 8px; font-size: var(--step-ui); }
+.checks .ticks > li::before { top: 11px; }
+#label-checks { columns: 2; column-gap: clamp(24px, 4vw, 64px); }
+#label-checks li { break-inside: avoid; }
+@media (max-width: 900px) { .checks { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) { #label-checks { columns: 1; } }
+
+.wide { min-width: 640px; }
+.big td { font-size: var(--step-lead); letter-spacing: -0.02em; }
+.big th[scope="row"] { font-size: var(--step-name); }
+.month-pay { display: flex; flex-direction: column; gap: 16px; }
+.month-pay h3, .month-pay p { margin: 0; }
+.month-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.month-fields label { display: block; margin: 0 0 4px; }
+.month-fields input, .month-fields select { width: 100%; }
+.month-pay .amount { margin-top: auto; padding-top: 12px; }
+.rate-panel { display: flex; flex-direction: column; justify-content: space-between; gap: 28px; }
+#daily-limit { max-width: 40ch; }
+
+/* The proposal by year. What would start sooner stands further left. */
+.stages { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(32px, 4vw, 64px); }
+.stage > h3 { font-size: var(--step-hero); font-weight: 600; letter-spacing: -0.055em; line-height: 0.9; margin: 0 0 28px; }
+.stage.used > h3 { text-decoration: underline; text-decoration-thickness: 0.06em; text-underline-offset: 0.12em; }
+.change + .change { margin-top: 36px; }
+.change h4 { font-size: var(--step-name); font-weight: 600; letter-spacing: -0.02em; margin: 0 0 12px; }
+.change dl { display: grid; grid-template-columns: 6.2em minmax(0, 1fr); gap: 8px 12px; margin: 0; }
+.change dt { font-weight: 600; }
+.change dd { margin: 0; max-width: 38ch; }
+.change .source { color: inherit; margin: 12px 0 0; }
+/* Three changes stand in the first column, so the two shorter ones leave room for what to do next. */
+.stage:first-child { grid-row: 1 / span 2; }
+.proposal-actions { grid-column: 2 / -1; align-self: end; display: grid; gap: 28px; }
+.proposal-actions .row { gap: 12px 28px; }
+.text-link { padding: 12px 0; font-weight: 600; }
+@media (max-width: 900px) { .stages { grid-template-columns: minmax(0, 1fr); gap: 56px; } .stage:first-child { grid-row: auto; } .proposal-actions { grid-column: auto; } }
+
+/* One call, as the visitor of an AI app would see it: the question, then the drawn answer. */
+.try-side { display: grid; gap: var(--gap); grid-template-rows: auto 1fr; min-width: 0; }
+#try-form { display: grid; gap: 12px; align-content: start; }
+/* On a narrow screen the drawn answer follows the question at once. */
+@media (max-width: 900px) {
+  .try-side { display: contents; }
+  .try-side > *, .chat-scene { grid-column: 1 / -1; }
+  .try > .panel, .try > .source, .connect { order: 2; }
+  .chat-scene { order: 1; min-height: 0; }
+}
+#try-form h3, #try-form p { margin: 0; }
+#try-form button { justify-self: start; }
+#try-form select { width: 100%; }
+#try-form details.q { margin-top: 8px; background: var(--bg); color: var(--ink); }
+#try-form pre { max-height: 260px; margin: 8px 0 16px; }
+.chat-scene { background: var(--surface); padding: clamp(20px, 2.4vw, 36px); display: grid; gap: 14px; align-content: start; min-width: 0; min-height: 520px; }
+.scene-asked { justify-self: end; margin: 0; padding: 14px 18px; background: var(--ink); color: var(--bg); max-width: 44ch; }
+.app-view { display: block; width: 100%; height: 420px; border: 0; background: var(--bg); }
+.scene-read { margin: 0; max-height: 440px; background: var(--bg); }
+.scene-said { margin: 0; max-width: 62ch; }
+.connect pre { margin: 12px 0; }
+.connect p { margin: 0; }
+.connect .tabs button { padding-inline: 12px; font-size: var(--step-ui); }
+#agents .tabs button { background: var(--bg); }
+#agents .tabs button[aria-selected="true"] { background: var(--ink); }
+#more-served li { padding-block: 10px; }
+#more-served li::before { top: 13px; }
+@media (min-width: 641px) { .tools { min-width: 560px; } }
+/* On a phone each tool is a short entry, its name above what it does. */
+@media (max-width: 640px) {
+  .tools thead { position: absolute; clip-path: inset(50%); }
+  .tools :is(tr, th, td) { display: block; }
+  .tools tbody tr { padding: 14px 0; }
+  .tools tbody :is(th, td) { padding: 0; }
+  .tools td { margin-top: 6px; }
+}
+#tool-rows th { white-space: nowrap; padding-right: 32px; }
+#tool-rows code { display: block; font-weight: 400; margin-top: 2px; }
+
+.api-side { position: sticky; top: 100px; align-self: start; }
+@media (max-width: 900px) { .api-side { position: static; } }
+.api-side > * + * { margin-top: 20px; }
+.api-run { display: grid; gap: 12px; align-content: start; }
+.api-run button { justify-self: start; }
+.api-run .row { margin-top: 0; }
+.api-run h3 { margin-top: 20px; }
+.api-run textarea { font-family: var(--mono); font-size: var(--step-small); line-height: 1.5; resize: vertical; }
+#api-answer { max-height: 340px; }
+
+.figures { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0 0 24px; }
+.figures > div { background: var(--surface); padding: 24px; display: flex; flex-direction: column-reverse; justify-content: space-between; gap: 28px; }
+.figures > div:first-child { background: var(--ink); color: var(--bg); }
+.figures dt { font-size: var(--step-ui); }
+.figures dd { margin: 0; font-size: var(--step-figure); font-weight: 600; letter-spacing: -0.04em; line-height: 1; }
+@media (max-width: 900px) { .figures { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

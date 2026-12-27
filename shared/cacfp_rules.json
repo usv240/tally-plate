@@ -1,0 +1,196 @@
+{
+  "version": "2026-12",
+  "effective": "2026-06-08",
+  "last_change": {
+    "on": "2026-06-08",
+    "what": "Whole and reduced-fat (2 percent) milk count from age two. Before, only low-fat and fat-free milk did.",
+    "source": "Expanding Fluid Milk Options in Child Nutrition Programs, final rule, 91 FR 25073, May 8, 2026. https://www.federalregister.gov/documents/2026/05/08/2026-09212/expanding-fluid-milk-options-in-child-nutrition-programs"
+  },
+  "source": "7 CFR 226.20, as in force December 22, 2026. https://www.ecfr.gov/current/title-7/section-226.20. Administered by the USDA Food and Nutrition Administration.",
+  "note": "Component requirements only. Tally deliberately does not model portion sizes, because a photograph cannot establish them and because reimbursement turns on which components were served.",
+  "components": {
+    "milk": "Fluid milk",
+    "fruit": "Fruit",
+    "vegetable": "Vegetable",
+    "grain": "Grains, at least one whole grain-rich per day",
+    "meat_alt": "Meat or meat alternate"
+  },
+  "age_groups": [
+    "1-2",
+    "3-5",
+    "6-12",
+    "13-18"
+  ],
+  "meals": {
+    "breakfast": {
+      "required": [
+        "milk",
+        "grain",
+        "fruit_or_vegetable"
+      ],
+      "substitutions": [
+        {
+          "replace": "grain",
+          "with": "meat_alt",
+          "limit_per_week": 3,
+          "note": "A meat or meat alternate may replace the grain at breakfast up to three times a week."
+        }
+      ]
+    },
+    "lunch": {
+      "required": [
+        "milk",
+        "fruit",
+        "vegetable",
+        "grain",
+        "meat_alt"
+      ],
+      "substitutions": [
+        {
+          "replace": "fruit",
+          "with": "vegetable",
+          "note": "A second, different vegetable may be served in place of the fruit (7 CFR 226.20(a)(2)(ii))."
+        }
+      ]
+    },
+    "supper": {
+      "required": [
+        "milk",
+        "fruit",
+        "vegetable",
+        "grain",
+        "meat_alt"
+      ],
+      "substitutions": [
+        {
+          "replace": "fruit",
+          "with": "vegetable",
+          "note": "A second, different vegetable may be served in place of the fruit (7 CFR 226.20(a)(2)(ii))."
+        }
+      ]
+    },
+    "snack": {
+      "choose_any": 2,
+      "from": [
+        "milk",
+        "fruit",
+        "vegetable",
+        "grain",
+        "meat_alt"
+      ],
+      "forbidden_pairs": [
+        {
+          "pair": [
+            "juice",
+            "milk"
+          ],
+          "note": "Juice and milk together count as one component at snack (7 CFR 226.20(c)(3))."
+        }
+      ]
+    }
+  },
+  "daily_rules": [
+    {
+      "id": "whole_grain_rich",
+      "description": "At least one grain served in a day must be whole grain-rich.",
+      "severity": "flag"
+    },
+    {
+      "id": "juice_limit",
+      "description": "Juice counts as a fruit or vegetable component only once a day.",
+      "severity": "block"
+    }
+  ],
+  "label_checks": [
+    {
+      "id": "cereal_sugar",
+      "applies_to": [
+        "breakfast_cereal"
+      ],
+      "description": "Breakfast cereal must contain no more than 6 grams of added sugars per dry ounce.",
+      "note": "A photograph cannot establish sugar content, so this is raised as a label check for the provider rather than decided by the agent. Added sugars, not total: the total sugars limit expired 2025-09-30 (7 CFR 226.20(a)(4)(ii))."
+    },
+    {
+      "id": "yogurt_sugar",
+      "applies_to": [
+        "yogurt"
+      ],
+      "description": "Yogurt must contain no more than 12 grams of added sugars per 6 ounces.",
+      "note": "Raised as a label check, never decided from a photograph. Was 23 grams of total sugars until 2025-09-30; the added sugars limit is 7 CFR 226.20(a)(5)(iii)(B), found stale by evals/rulebook_audit.py on 2026-10-24."
+    },
+    {
+      "id": "milk_substitute",
+      "applies_to": [
+        "soy_milk",
+        "oat_milk"
+      ],
+      "description": "Soy or oat milk counts only when its label meets USDA's nutrient standard for milk, with the parent's written request on file.",
+      "note": "7 CFR 226.20(g)(3). Most almond, rice and coconut drinks fall short of the standard, so the food list counts them as no part of the meal."
+    },
+    {
+      "id": "juice_strength",
+      "applies_to": [
+        "juice"
+      ],
+      "description": "Juice must be pasteurized, 100 percent, full-strength juice. A juice drink or cocktail does not count.",
+      "note": "7 CFR 226.20(a)(2)(i) and (a)(3)."
+    },
+    {
+      "id": "cn_label",
+      "applies_to": [
+        "chicken_nuggets",
+        "fish_sticks",
+        "corn_dog",
+        "hot_dog",
+        "meatballs",
+        "ravioli",
+        "pizza"
+      ],
+      "description": "Store-bought nuggets, fish sticks, hot dogs, meatballs, ravioli and pizza count only with a CN label or the maker's product formulation statement. Homemade ones count by their ingredients.",
+      "note": "USDA Crediting Handbook for the CACFP, FNS-425, revised March 2020."
+    },
+    {
+      "id": "boxed_cheese",
+      "applies_to": [
+        "macaroni_and_cheese"
+      ],
+      "description": "The cheese powder in boxed macaroni and cheese does not count as a meat alternate. Real cheese does.",
+      "note": "USDA Crediting Handbook for the CACFP, FNS-425, revised March 2020."
+    },
+    {
+      "id": "deep_fried",
+      "applies_to": [
+        "fried_food"
+      ],
+      "description": "Food deep-fried at the home cannot be part of a paid meal. Bake it, or reheat a bought one in the oven.",
+      "note": "7 CFR 226.20(d)."
+    }
+  ],
+  "milk_by_age": {
+    "1-2": "Age 1: unflavored whole milk. Age 2: any unflavored milk, from whole to fat-free.",
+    "3-5": "Any unflavored milk, from whole to fat-free.",
+    "6-12": "Any milk, from whole to fat-free, unflavored or flavored.",
+    "13-18": "Any milk, from whole to fat-free, unflavored or flavored."
+  },
+  "infants": {
+    "note": "Infants under one year follow a separate meal pattern based on age in months. Tally records infant meals and never applies the child meal pattern to them.",
+    "age_bands": [
+      "0-5 months",
+      "6-11 months"
+    ],
+    "handled": false
+  },
+  "daily_reimbursable_maximum": {
+    "note": "A child care home may claim at most two meals and one snack, or one meal and two snacks, per child per day.",
+    "combinations": [
+      {
+        "meals": 2,
+        "snacks": 1
+      },
+      {
+        "meals": 1,
+        "snacks": 2
+      }
+    ]
+  }
+}

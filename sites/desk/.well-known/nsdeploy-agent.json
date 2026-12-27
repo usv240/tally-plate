@@ -1,0 +1,20 @@
+{
+  "protocol": "nsdeploy-agent-mcp/v1",
+  "network": "meal_pattern_desk",
+  "front_man": "rulebook_assistant",
+  "available": false,
+  "reason": "The network itself is not served over MCP. The rulebook's own tools are: see tools_mcp.",
+  "tools_mcp": {
+    "url": "http://[::1]:8085/mcp",
+    "transport": "JSON-RPC over HTTP POST",
+    "tools": [
+      "rule_version",
+      "proposed_changes",
+      "meal_pattern",
+      "check_components",
+      "check_menu",
+      "payment_rate",
+      "claim_day"
+    ]
+  }
+}

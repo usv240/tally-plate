@@ -1,0 +1,19 @@
+{
+  "name": "tally-plate",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Three agentic websites that check a home day care's meals against the federal food program, find the ones that would not be paid, and file the monthly claim together.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node scripts/start.mjs",
+    "test": "node scripts/check.mjs fast",
+    "test:browser": "node scripts/check.mjs browser",
+    "test:stage1": "node scripts/check.mjs stage1",
+    "sync": "node scripts/sync_shared.mjs",
+    "build": "node scripts/build_deployment.mjs"
+  }
+}

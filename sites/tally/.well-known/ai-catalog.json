@@ -1,0 +1,113 @@
+{
+  "specVersion": "0.9",
+  "host": {
+    "displayName": "Tally Plate",
+    "identifier": "127.0.0.1",
+    "documentationUrl": "http://127.0.0.1:8083/#how"
+  },
+  "entries": [
+    {
+      "identifier": "urn:air:127.0.0.1:tally-plate:agent",
+      "type": "application/a2a-agent-card+json",
+      "url": "http://127.0.0.1:8083/.well-known/agent-card.json",
+      "displayName": "Tally Plate",
+      "description": "Tells a home child care provider, before a meal is served, whether the federal food program will pay for it and which food completes it. Works out the month's claim and files it with the sponsor after the provider signs.",
+      "version": "1.0.0",
+      "tags": [
+        "child-care",
+        "food-program",
+        "cacfp",
+        "meal-check",
+        "claims",
+        "agentic-web"
+      ],
+      "digest": "sha256:03f3cde825978461d609c40f0fb36bb0840d221188ae7f5268e80e4a1f636bbb",
+      "publisher": {
+        "identifier": "127.0.0.1",
+        "displayName": "Tally Plate"
+      },
+      "extensions": {
+        "https://github.com/cognizant-ai-labs/agentic-web": {
+          "network": "tally_plate",
+          "address": "http://127.0.0.1:8083/tally_plate",
+          "manifest": "http://127.0.0.1:8083/agent-manifest.json"
+        }
+      }
+    },
+    {
+      "identifier": "urn:air:localhost:wren-hill:agent",
+      "type": "application/a2a-agent-card+json",
+      "url": "http://localhost:8084/.well-known/agent-card.json",
+      "displayName": "Wren Hill Food Program",
+      "description": "The agent of a fictional food program sponsor, made for a demo. It answers a home's agent about claim deadlines, payment rates and its own meal rules, and takes a month's claim once the provider signs.",
+      "version": "1.0.0",
+      "tags": [
+        "child-care",
+        "food-program",
+        "sponsor",
+        "claims",
+        "demo",
+        "agentic-web"
+      ],
+      "digest": "sha256:b290715611f93b1b1f75bf1cf5add901f04be315cf8829000057d7224e2eeca1",
+      "publisher": {
+        "identifier": "127.0.0.1",
+        "displayName": "Tally Plate"
+      },
+      "extensions": {
+        "https://github.com/cognizant-ai-labs/agentic-web": {
+          "network": "sponsor_desk",
+          "address": "http://localhost:8084/sponsor_desk",
+          "manifest": "http://localhost:8084/agent-manifest.json"
+        }
+      }
+    },
+    {
+      "identifier": "urn:air:[::1]:meal-pattern-desk:agent",
+      "type": "application/a2a-agent-card+json",
+      "url": "http://[::1]:8085/.well-known/agent-card.json",
+      "displayName": "Meal Pattern Desk",
+      "description": "The federal food program's meal pattern for child care and its payment rates, with the rule version on every answer. An independent project, separate from the USDA.",
+      "version": "1.0.0",
+      "tags": [
+        "child-care",
+        "food-program",
+        "rulebook",
+        "mcp",
+        "agentic-web"
+      ],
+      "digest": "sha256:bdce5f173f061b48591fee31156933a30fec4509434c4e4c62977756d1afffb9",
+      "publisher": {
+        "identifier": "127.0.0.1",
+        "displayName": "Tally Plate"
+      },
+      "extensions": {
+        "https://github.com/cognizant-ai-labs/agentic-web": {
+          "network": "meal_pattern_desk",
+          "address": "http://[::1]:8085/meal_pattern_desk",
+          "manifest": "http://[::1]:8085/agent-manifest.json"
+        }
+      }
+    },
+    {
+      "identifier": "urn:air:[::1]:meal-pattern-desk:mcp",
+      "type": "application/mcp-server-card+json",
+      "url": "http://[::1]:8085/mcp/server-card",
+      "displayName": "Meal Pattern Desk tools",
+      "description": "What a child care meal needs and what it pays under the federal food program. Read-only.",
+      "version": "1.4.0",
+      "tags": [
+        "child-care",
+        "food-program",
+        "rulebook",
+        "mcp",
+        "read-only"
+      ],
+      "digest": "sha256:da64ffd5e437fa0e83cd99a1096e6a1f5eb232731bdb0ccc3b0c2033fcff8011",
+      "publisher": {
+        "identifier": "127.0.0.1",
+        "displayName": "Tally Plate"
+      }
+    }
+  ]
+}

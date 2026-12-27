@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Meal Pattern Desk: the federal food program's meal pattern for child care and the day care home payment rates, as pages for people, tools for agents and an API for software.">
+    <meta name="theme-color" content="#e6dbc7">
+    <title>Meal Pattern Desk · What a meal needs and what it pays</title>
+    <link rel="icon" href="ui/favicon.svg" type="image/svg+xml">
+    <link rel="ai-catalog" href=".well-known/ai-catalog.json">
+    <link rel="preload" href="ui/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+    <script src="ui/theme.js"></script>
+    <link rel="stylesheet" href="ui/ui.css">
+    <link rel="stylesheet" href="styles.css">
+    <script type="module" src="view.js"></script>
+    <script type="module" src="ui/ui.js"></script>
+    <script type="module" src="site.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to the page</a>
+    <header class="bar">
+      <a class="mark" href="#main"><span class="rule-glyph" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Meal Pattern Desk</a>
+      <nav aria-label="Main navigation">
+        <a href="#assistant" class="keep">Ask</a>
+        <a href="#meals">Rules</a>
+        <a href="#rates">Rates</a>
+        <a href="#proposal">Proposal</a>
+        <a href="#agents">For agents</a>
+        <a href="#api">API</a>
+        <a href="#status">Status</a>
+      </nav>
+      <div class="sites" role="navigation" aria-label="View this demo as">
+        <span class="sites-label" aria-hidden="true">View as</span>
+        <a href="http://127.0.0.1:8083/">Provider</a>
+        <a href="http://localhost:8084/">Sponsor</a>
+        <a href="http://[::1]:8085/" aria-current="page">Rulebook</a>
+      </div>
+      <button type="button" class="theme-switch">Dark mode</button>
+    </header>
+
+    <main id="main">
+      <section class="wrap desk-hero" aria-labelledby="welcome">
+        <div>
+          <h1 id="welcome">One rulebook, three doors</h1>
+          <p class="lead">What a child care meal needs and what it pays. People read it here, agents call it over MCP, and software uses the API.</p>
+          <div class="hero-actions">
+            <a class="button" href="#assistant">Ask the rulebook</a>
+            <a class="button plain" href="#meals">Read the rules</a>
+          </div>
+        </div>
+        <div class="doors" role="group" aria-label="The three doors">
+          <a href="#meals"><strong>People</strong><span>Read what a meal needs and what it pays</span></a>
+          <a href="#agents"><strong>Agents</strong><span>Seven tools over MCP, open to every agent</span></a>
+          <a href="#api"><strong>Software</strong><span>A REST API, with a key you make in one click</span></a>
+        </div>
+        <div id="demo-note" class="demo-note"><strong>Demo</strong><p>Meal Pattern Desk is an independent project, separate from the USDA. Its tables are copied from the published meal pattern and payment rates named below, so check the source before you rely on them. <span id="version-line" role="status"></span></p></div>
+      </section>
+
+      <section class="wrap field" id="assistant" aria-labelledby="assistant-heading">
+        <div class="section-head">
+          <h2 id="assistant-heading" class="rise">Ask the rulebook</h2>
+          <p class="lead rise" style="--i:1">Every answer comes from this site's own rule tools, and the rule it used lights up further down the page.</p>
+        </div>
+        <div class="prompts" role="group" aria-label="Questions to try">
+          <button type="button" data-ask="What does a lunch need, and what milk do I serve a two-year-old?">Lunch for a two-year-old</button>
+          <button type="button" data-ask="Does a snack of apple juice and milk count?">Does juice with milk count?</button>
+          <button type="button" data-ask="What does a tier 2 home get for 40 lunches?">40 lunches at Tier II</button>
+          <button type="button" data-ask="What would USDA's proposed rule change?">What does USDA propose?</button>
+          <button type="button" data-ask="Which version of the rules is current?">Which version is this?</button>
+        </div>
+        <p class="status-line"><span id="assistant-status" role="status">Connecting the assistant… You can read the rules below while it loads.</span> <span class="tip" data-about="who answers" data-tip="With no key, a script in your browser stands in for the model and says so. It calls the same rule tools. With your key, a real model does."></span></p>
+        <div id="agent-app">
+          <div data-ns-slot="header" data-ui></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat" data-ui></div>
+            <aside id="receipt" class="receipt" data-ui aria-label="What happened behind the last answer">
+              <h3>The receipt</h3>
+              <p>Ask something, and this fills in while the agent works.</p>
+              <dl class="to-come">
+                <div><dt>Rules it used</dt><dd>A link to each one, lit up further down.</dd></div>
+                <div><dt>Worked out by code</dt><dd>The rule tools that gave the answer.</dd></div>
+                <div><dt>You said</dt><dd>Each question to another site that you allowed.</dd></div>
+                <div><dt>What it took</dt><dd>The time, and with an Otari key the price.</dd></div>
+              </dl>
+              <p id="tools-connected" class="receipt-question"></p>
+            </aside>
+          </div>
+          <details class="q under" id="own-key"><summary>Use your own AI model</summary><div>
+            <p>Add a key and a real model answers in place of the script. Your key stays in this browser and goes only to the provider you pick, along with your messages.</p>
+            <div data-ns-slot="settings" data-ui></div>
+          </div></details>
+          <details class="q under" id="agents-at-work"><summary>See the agent at work</summary><div data-ns-slot="agents" data-ui></div></details>
+        </div>
+      </section>
+
+      <section class="wrap" id="meals" aria-labelledby="meals-heading">
+        <div class="section-head">
+          <h2 id="meals-heading" class="rise">What each meal needs</h2>
+          <p class="lead rise" style="--i:1">One stroke for each part. With every stroke in place, the meal is paid.</p>
+        </div>
+        <div id="tray" class="tray">
+          <div class="tray-words">
+            <h3 class="rise">Take a part away <span class="tip" data-about="portions" data-tip="Child care portions are smaller, and they grow with the child's age. The five parts are the same."></span></h3>
+            <p class="rise" style="--i:1">This school lunch has the five parts a child care lunch needs. Press one and see what the meal pays.</p>
+          </div>
+          <div class="tray-picture rise" style="--i:1">
+            <img src="photos/school-lunch-tray.webp" width="804" height="503" loading="lazy" alt="A school lunch on a blue tray: a bowl of vegetables and beans, a bottle of fat-free milk, and a plate with a turkey and cheese roll and cut fruit.">
+            <div class="tray-parts" role="group" aria-label="Parts on the tray">
+              <button type="button" class="chip" data-part="milk" aria-pressed="true">Milk</button>
+              <button type="button" class="chip" data-part="meat_alt" aria-pressed="true">Meat</button>
+              <button type="button" class="chip" data-part="grain" aria-pressed="true">Grain</button>
+              <button type="button" class="chip" data-part="vegetable" aria-pressed="true">Vegetable</button>
+              <button type="button" class="chip" data-part="fruit" aria-pressed="true">Fruit</button>
+            </div>
+          </div>
+          <div class="tray-pays rise" style="--i:2" role="status"><p class="tray-amount"></p><p class="tray-says"></p></div>
+        </div>
+        <div id="meal-row" class="meal-row"></div>
+        <div class="work">
+          <div class="panel span-7">
+            <h3>Milk, by age <span class="tip" data-about="milk by age" data-tip="One-year-olds get whole milk. From two on, any unflavored milk will do. Flavored milk starts at six."></span></h3>
+            <table><thead><tr><th scope="col">Age</th><th scope="col">Milk</th></tr></thead><tbody id="milk-rows"></tbody></table>
+          </div>
+          <div class="panel ink-panel span-5 fresh">
+            <h3 id="fresh-title"></h3>
+            <p id="fresh-what" class="statement"></p>
+            <p>A model may have learned the older rule. An agent that asks here gets the one in force, with its version.</p>
+            <p><a id="fresh-source" target="_blank" rel="noopener">Read the final rule</a></p>
+          </div>
+          <div class="panel span-12 checks">
+            <div>
+              <h3>Across the day <span class="tip" data-about="whole grain-rich" data-tip="At least half of the grain is whole grain, and the rest is enriched. The package says so."></span></h3>
+              <ul id="daily-rules" class="ticks"></ul>
+            </div>
+            <div>
+              <h3>Check the label</h3>
+              <ul id="label-checks" class="ticks"></ul>
+            </div>
+          </div>
+          <div class="span-12"><p id="not-modelled" class="source"></p><p id="pattern-source" class="source"></p></div>
+        </div>
+        <noscript>Meal Pattern Desk needs JavaScript to show its rules.</noscript>
+      </section>
+
+      <section class="wrap field" id="rates" aria-labelledby="rates-heading">
+        <div class="section-head">
+          <h2 id="rates-heading" class="rise">What each meal pays</h2>
+          <p class="lead rise" style="--i:1">Per child, per meal, for a day care home in the contiguous states.</p>
+        </div>
+        <div class="work">
+          <div class="panel span-7 rate-panel">
+            <table class="big"><thead><tr><th scope="col">Meal</th><th scope="col">Tier I <span class="tip" data-about="Tier I" data-tip="Homes in lower-income areas, or run by lower-income providers. They get the higher rate."></span></th><th scope="col">Tier II <span class="tip" data-about="Tier II" data-tip="All other homes. Children from lower-income families can still earn the higher rate."></span></th></tr></thead><tbody id="rate-rows"></tbody></table>
+            <p id="daily-limit" class="statement"></p>
+          </div>
+          <form id="month-pay" class="panel span-5 month-pay" data-ui>
+            <h3>Work out a month</h3>
+            <div class="month-fields">
+              <div><label for="pay-children">Children</label><input id="pay-children" type="number" min="1" max="60" step="1" value="6" inputmode="numeric"></div>
+              <div><label for="pay-meal">Meal</label><span class="pick"><select id="pay-meal"></select></span></div>
+              <div><label for="pay-days">Days</label><input id="pay-days" type="number" min="1" max="31" step="1" value="20" inputmode="numeric"></div>
+              <div><label for="pay-tier">Rate</label><span class="pick"><select id="pay-tier"><option value="tier_1">Tier I</option><option value="tier_2">Tier II</option></select></span></div>
+            </div>
+            <p id="pay-answer" class="amount" role="status"></p>
+            <p id="pay-words"></p>
+          </form>
+          <p id="rates-source" class="source span-12"></p>
+        </div>
+      </section>
+
+      <section class="wrap field-ink" id="proposal" aria-labelledby="proposal-heading">
+        <div class="section-head">
+          <h2 id="proposal-heading" class="rise">What USDA proposes</h2>
+          <p class="lead rise" style="--i:1"><span id="proposal-lead"></span> <span class="tip" data-about="a proposed rule" data-tip="USDA asks the public before it changes a rule. It reads the comments, and may then change, adopt or drop the proposal."></span></p>
+        </div>
+        <div id="stages" class="stages">
+          <div class="proposal-actions">
+            <p class="statement">See what it would do to a real menu, then tell USDA what you found.</p>
+            <div class="row">
+              <a class="button" href="http://127.0.0.1:8083/#menu">Test your menu under it</a>
+              <a id="proposal-comment" class="text-link" target="_blank" rel="noopener">Comment on regulations.gov</a>
+              <a id="proposal-read" class="text-link" target="_blank" rel="noopener">Read the proposal</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="wrap" id="agents" aria-labelledby="agents-heading">
+        <div class="section-head">
+          <h2 id="agents-heading" class="rise">Tools any agent can call</h2>
+          <p class="lead rise" style="--i:1">Seven read-only tools over the Model Context Protocol. Two of them draw their answer right in the chat of the app that asked. <span class="tip" data-about="the Model Context Protocol" data-tip="A common way for AI apps to find and call tools, MCP for short. Connect this address once, and your AI app can use the rulebook."></span></p>
+        </div>
+        <div class="work try">
+          <div class="span-5 try-side">
+          <form id="try-form" class="panel" data-ui>
+            <h3>Call one now</h3>
+            <label for="try-call">Ask as an AI app would</label>
+            <span class="pick"><select id="try-call"></select></span>
+            <button type="submit">Ask the server</button>
+            <p id="try-status" role="status"></p>
+            <details id="try-raw" class="q"><summary>The request and the answer</summary><div>
+              <p>Sent to <code id="try-endpoint"></code></p>
+              <pre id="try-request" tabindex="0"></pre>
+              <p>The server answered</p>
+              <pre id="try-response" tabindex="0"></pre>
+            </div></details>
+          </form>
+          <div class="panel connect">
+            <h3>Add it to yours</h3>
+            <div class="tabs" role="tablist" aria-label="Where to add it">
+              <button type="button" role="tab" id="tab-claude" aria-controls="add-claude" aria-selected="true">Claude Code</button>
+              <button type="button" role="tab" id="tab-vscode" aria-controls="add-vscode" aria-selected="false">VS Code</button>
+              <button type="button" role="tab" id="tab-neuro" aria-controls="add-neuro" aria-selected="false">Neuro SAN</button>
+              <button type="button" role="tab" id="tab-browser" aria-controls="add-browser" aria-selected="false">Browser</button>
+              <button type="button" role="tab" id="tab-other" aria-controls="add-other" aria-selected="false">Other</button>
+            </div>
+            <div id="add-claude" role="tabpanel" aria-labelledby="tab-claude"><p>Run this in a terminal.</p><pre id="code-claude" tabindex="0"></pre><button type="button" class="plain" data-copy="#code-claude">Copy the command</button></div>
+            <div id="add-vscode" role="tabpanel" aria-labelledby="tab-vscode" hidden><p>Save this as <code>.mcp.json</code> in your workspace.</p><pre id="code-vscode" tabindex="0"></pre><button type="button" class="plain" data-copy="#code-vscode">Copy the file</button></div>
+            <div id="add-neuro" role="tabpanel" aria-labelledby="tab-neuro" hidden><p>Put this in an agent's <code>tools</code>, in your network's HOCON file.</p><pre id="code-neuro" tabindex="0"></pre><button type="button" class="plain" data-copy="#code-neuro">Copy the lines</button></div>
+            <div id="add-browser" role="tabpanel" aria-labelledby="tab-browser" hidden><p id="browser-words">Chrome is trying out WebMCP, which lets its own assistant use a page's tools. Open this address in Chrome, turn the setting on, and come back to this page.</p><pre id="code-browser" tabindex="0"></pre><button type="button" class="plain" data-copy="#code-browser">Copy the address</button></div>
+            <div id="add-other" role="tabpanel" aria-labelledby="tab-other" hidden><p>Give the app this address. It speaks the stateless MCP of July 2026 and the versions before it, over Streamable HTTP, and it is open to everyone.</p><pre id="code-other" tabindex="0"></pre><button type="button" class="plain" data-copy="#code-other">Copy the address</button></div>
+          </div>
+          </div>
+          <div class="span-7 chat-scene" data-ui>
+            <p id="scene-asked" class="scene-asked"></p>
+            <div id="scene-view"></div>
+            <p id="scene-said" class="scene-said" role="status"></p>
+          </div>
+          <div class="panel span-7 table-scroll" tabindex="0" role="region" aria-label="The seven tools">
+            <table class="tools"><thead><tr><th scope="col">Tool</th><th scope="col">What it does</th></tr></thead><tbody id="tool-rows"></tbody></table>
+          </div>
+          <div class="panel span-5">
+            <h3>Also on the server</h3>
+            <ul id="more-served" class="ticks"></ul>
+          </div>
+          <p class="source span-12">The site's own agent can be called too. Its network is at <code id="network-url"></code>.</p>
+        </div>
+      </section>
+
+      <section class="wrap field" id="api" aria-labelledby="api-heading">
+        <div class="section-head">
+          <h2 id="api-heading" class="rise">Your rulebook key, in one click</h2>
+          <p class="lead rise" style="--i:1">Put the meal check in your own software. The key is a signed note that lasts 30 days, made on the spot with no account and no email. <span class="tip" data-about="a signed note" data-tip="Your software sends this short text with each request. The server signed it, so it knows its own keys again without keeping a list of them."></span></p>
+        </div>
+        <div class="work">
+          <div class="span-5 api-side">
+            <button type="button" id="make-key">Make my rulebook key</button>
+            <p id="key-line" role="status">Your key will show here.</p>
+            <pre id="key-text" tabindex="0" hidden></pre>
+            <div class="row"><button type="button" id="copy-key" class="plain" data-copy="#key-text" hidden>Copy the key</button></div>
+            <p>This key opens the rulebook's API, which takes foods and counts only. The key for an AI model is a separate one, and it stays in your browser.</p>
+            <ul class="ticks">
+              <li>60 requests a minute for each key</li>
+              <li>Up to 62 meals in one menu</li>
+              <li><a href="api/openapi.json">OpenAPI description</a> for your tools</li>
+            </ul>
+          </div>
+          <div class="panel span-7 api-run" data-ui>
+            <label for="api-call">Try a request</label>
+            <span class="pick"><select id="api-call"></select></span>
+            <label for="api-body">Body, yours to edit</label>
+            <textarea id="api-body" rows="9" spellcheck="false"></textarea>
+            <div class="row"><button type="button" id="api-run">Run it live</button><span id="api-status" role="status"></span></div>
+            <pre id="api-answer" tabindex="0" hidden></pre>
+            <h3>The same call from a terminal</h3>
+            <pre id="api-curl" tabindex="0"></pre>
+            <button type="button" class="plain" data-copy="#api-curl">Copy the command</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="wrap" id="status" aria-labelledby="status-heading">
+        <div class="section-head">
+          <h2 id="status-heading" class="rise">How the service is doing</h2>
+          <p class="lead rise" style="--i:1">Live numbers from the server instance answering you now. New instances start by themselves when more people ask.</p>
+        </div>
+        <dl class="figures" id="figures"></dl>
+        <div class="row"><button type="button" id="refresh-status" class="plain">Refresh</button><span id="status-line" role="status"></span>
+          <span class="tip" data-about="these numbers" data-tip="p50 is the time half the requests beat, and p95 the time 95 in 100 beat, measured inside the server. Each request also writes one line that Amazon CloudWatch turns into long-term metrics."></span></div>
+      </section>
+
+      <section class="wrap field" id="stack" aria-labelledby="stack-heading">
+        <div class="section-head"><h2 id="stack-heading" class="rise">Built with</h2>
+        <p class="stack-strip rise" style="--i:1"><span class="part">Neuro SAN</span><span class="part">Open agentic web spec</span><span class="part">Model Context Protocol</span><span class="part">MCP Apps</span><span class="part">WebMCP</span><span class="part">Mozilla Otari</span><span class="part">CRUSE</span><span class="part">Agent card and AI catalog for NANDA</span><span class="part">AWS Lambda</span><span class="part">Amazon CloudWatch</span><span class="part">OpenAPI 3.1</span></p></div>
+      </section>
+    </main>
+
+    <footer class="foot field-ink">
+      <div class="foot-mark" aria-hidden="true"><span>Read</span><span>Ask</span><span>Call</span><span>Check</span><span>Paid</span></div>
+      <div class="foot-cols">
+        <div><h3>The three sites</h3><ul><li><a href="http://127.0.0.1:8083/">Tally Plate, for providers</a></li><li><a href="http://localhost:8084/">Wren Hill, a sponsor</a></li><li><a href="#main">Meal Pattern Desk, the rulebook</a></li></ul></div>
+        <div><h3>For agents</h3><ul><li><a href=".well-known/agent-card.json">Agent card</a></li><li><a href=".well-known/ai-catalog.json">AI catalog</a></li><li><a href="mcp/server-card">MCP server card</a></li><li><a href="meal_pattern_desk.network.json">Agent network</a></li></ul></div>
+        <div><h3>For developers</h3><ul><li><a href="api/openapi.json">OpenAPI</a></li><li><a href="api/v1/status">Status as JSON</a></li><li><a href="agent-manifest.json">Site manifest</a></li></ul></div>
+        <div><h3>In practice</h3><p>See the rulebook at work across two other sites in <a href="http://127.0.0.1:8083/">Tally Plate</a>.</p></div>
+      </div>
+      <p class="foot-last">Photo: <a href="https://commons.wikimedia.org/wiki/File:School_lunch_tray_MyPlate_20210810-FNS-UNC-0015.jpg">school lunch tray</a> by the U.S. Department of Agriculture, public domain. Its background is cut away.</p>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,84 @@
+{
+  "name": "Meal Pattern Desk",
+  "description": "The federal food program's meal pattern for child care and its payment rates, with the rule version on every answer. An independent project, separate from the USDA.",
+  "version": "1.0.0",
+  "provider": {
+    "organization": "Tally Plate",
+    "url": "http://127.0.0.1:8083/"
+  },
+  "documentationUrl": "http://[::1]:8085/#agents",
+  "iconUrl": "http://[::1]:8085/ui/favicon.svg",
+  "supportedInterfaces": [
+    {
+      "url": "http://[::1]:8085/meal_pattern_desk",
+      "protocolBinding": "nsdeploy-link/v1",
+      "protocolVersion": "1"
+    }
+  ],
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false,
+    "extensions": [
+      {
+        "uri": "https://github.com/cognizant-ai-labs/agentic-web",
+        "description": "Loaded and run by the caller's own page with the open agentic web runtime, after the visitor agrees.",
+        "required": false
+      }
+    ]
+  },
+  "defaultInputModes": [
+    "text/plain"
+  ],
+  "defaultOutputModes": [
+    "text/plain"
+  ],
+  "skills": [
+    {
+      "id": "meal-pattern",
+      "name": "What a meal needs",
+      "description": "Lists the parts a breakfast, lunch, supper or snack needs, and the milk for each age.",
+      "tags": [
+        "meal-pattern"
+      ],
+      "examples": [
+        "What does a lunch need to count, and what milk do I serve a two-year-old?"
+      ]
+    },
+    {
+      "id": "check-meal",
+      "name": "Check a meal",
+      "description": "Says whether the parts of a meal are complete under the current rules, and what is missing.",
+      "tags": [
+        "meal-pattern",
+        "check"
+      ],
+      "examples": [
+        "Does a snack of apple juice and milk count?"
+      ]
+    },
+    {
+      "id": "payment-rate",
+      "name": "What a meal pays",
+      "description": "Gives the day care home rates by meal and tier, and the total for a count of meals.",
+      "tags": [
+        "rates"
+      ],
+      "examples": [
+        "What does a tier 2 home get for 40 lunches?"
+      ]
+    },
+    {
+      "id": "rule-versions",
+      "name": "Which rules, and what may change",
+      "description": "Names the version and source of the rules, and lists what USDA has proposed to change and from when.",
+      "tags": [
+        "rules",
+        "sources"
+      ],
+      "examples": [
+        "Which version of the rules are these, and where do they come from?",
+        "What has USDA proposed to change, and when would it start?"
+      ]
+    }
+  ]
+}

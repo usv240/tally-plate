@@ -1,0 +1,88 @@
+{
+  "brand": "Meal Pattern Desk Assistant",
+  "networks": [
+    {
+      "name": "meal_pattern_desk",
+      "front_man": "rulebook_assistant",
+      "hocon": "./meal_pattern_desk.network.json",
+      "description": "Ask Meal Pattern Desk what a meal needs under the federal food program for child care, what it pays, and which version of the rules that is.",
+      "tags": [
+        "agentified-website",
+        "child-care",
+        "food-program",
+        "rulebook",
+        "mcp"
+      ],
+      "sample_queries": [
+        "What does a lunch need to count, and what milk do I serve a two-year-old?",
+        "Does a snack of apple juice and milk count?",
+        "What does a tier 2 home get for 40 lunches?",
+        "Which version of the rules are these, and where do they come from?",
+        "How many ounces of chicken does a four-year-old need at lunch?",
+        "What has USDA proposed to change, and when would it start?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "browser://tally-demo/v1",
+    "mock": true,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "http://[::1]:8085"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls only this site's own MCP server, on this site's own origin."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "meal_pattern_desk",
+    "front_man": "rulebook_assistant",
+    "available": false,
+    "reason": "The network itself is not served over MCP. The rulebook's own tools are: see tools_mcp.",
+    "tools_mcp": {
+      "url": "http://[::1]:8085/mcp",
+      "transport": "JSON-RPC over HTTP POST",
+      "tools": [
+        "rule_version",
+        "proposed_changes",
+        "meal_pattern",
+        "check_components",
+        "check_menu",
+        "payment_rate",
+        "claim_day"
+      ]
+    }
+  },
+  "theme": {
+    "primary": "#062b8a"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "meal_pattern_desk",
+        "front_man": "rulebook_assistant",
+        "aliases": [
+          "meal_pattern_desk",
+          "rulebook_assistant"
+        ],
+        "url": "meal_pattern_desk"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  }
+}

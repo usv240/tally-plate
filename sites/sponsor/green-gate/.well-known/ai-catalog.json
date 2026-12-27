@@ -1,0 +1,38 @@
+{
+  "specVersion": "0.9",
+  "host": {
+    "displayName": "Green Gate Food Program",
+    "identifier": "localhost",
+    "documentationUrl": "http://localhost:8084/green-gate/#claims-policy"
+  },
+  "entries": [
+    {
+      "identifier": "urn:air:localhost:green-gate:agent",
+      "type": "application/a2a-agent-card+json",
+      "url": "http://localhost:8084/green-gate/.well-known/agent-card.json",
+      "displayName": "Green Gate Food Program",
+      "description": "The agent of a fictional food program sponsor, made for a demo. It answers a home's agent about claim deadlines, payment rates and its own meal rules, and takes a month's claim once the provider signs.",
+      "version": "1.0.0",
+      "tags": [
+        "child-care",
+        "food-program",
+        "sponsor",
+        "claims",
+        "demo",
+        "agentic-web"
+      ],
+      "digest": "sha256:b155a6270f331a457205e92fec18b3a2e8891f53424b24577d2532f41a435195",
+      "publisher": {
+        "identifier": "localhost",
+        "displayName": "Green Gate Food Program"
+      },
+      "extensions": {
+        "https://github.com/cognizant-ai-labs/agentic-web": {
+          "network": "sponsor_desk",
+          "address": "http://localhost:8084/green-gate/sponsor_desk",
+          "manifest": "http://localhost:8084/green-gate/agent-manifest.json"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,113 @@
+{
+  "version": "2026-12-04",
+  "status": "proposed",
+  "title": "Child Nutrition Programs: Aligning Program Requirements With the 2025-2030 Dietary Guidelines for Americans",
+  "source": "USDA proposed rule, 91 FR 79788, December 4, 2026. https://www.federalregister.gov/documents/2026/12/04/2026-24643/proposed-rule-child-nutrition-programs-aligning-program-requirements-with-the-2025-2030-dietary",
+  "docket": "FNA-2026-0859",
+  "comments": {
+    "through": "2027-02-02",
+    "url": "https://www.regulations.gov/document/FNA-2026-0859-0001",
+    "source": "Comment period extended on December 21, 2026, 91 FR 83997. https://www.federalregister.gov/documents/2026/12/21/2026-25892/child-nutrition-programs-aligning-program-requirements-with-the-2025-2030-dietary-guidelines-for"
+  },
+  "note": "A proposal, not law. The rules in force decide every payment. USDA may change the proposal after it reads the comments, and each date assumes a final rule adopts it as written.",
+  "stages": [
+    {
+      "id": "proposed_2027",
+      "from": "2027-10-01",
+      "changes": [
+        {
+          "id": "sugar_substitutes",
+          "title": "Sugar substitutes",
+          "now": "No limit on foods made with them.",
+          "then": "A food or drink made with a sugar substitute could not be part of a paid meal.",
+          "starts": "By October 1, 2027",
+          "cite": "7 CFR 226.20(r)"
+        },
+        {
+          "id": "vegetable_for_grain",
+          "title": "Vegetables for grains",
+          "now": "A vegetable can take the grain's place only in some places and programs.",
+          "then": "Any home could serve a different vegetable, such as sweet potatoes, in place of the grain.",
+          "starts": "When a final rule is published",
+          "cite": "7 CFR 226.20(f)"
+        },
+        {
+          "id": "milk_note",
+          "title": "Milk substitutes",
+          "now": "A written request from the parent must be on file.",
+          "then": "A substitute that meets the nutrient standard would count, with a written request only where the state asks for one.",
+          "starts": "When a final rule is published",
+          "cite": "7 CFR 226.20(g)(3)"
+        }
+      ],
+      "sets": {
+        "vegetable_for_grain": true
+      },
+      "adds_daily_rules": [
+        { "id": "vegetable_for_grain", "description": "Under the proposal, a different vegetable may take the grain's place at any home.", "severity": "allow" }
+      ],
+      "adds_label_checks": [
+        {
+          "id": "sugar_substitute",
+          "applies_to": ["yogurt", "breakfast_cereal", "flavored_milk", "sugar_free_food"],
+          "description": "Under the proposal, food with a sugar substitute could not be part of the meal. Look for sucralose, aspartame, stevia or a sugar alcohol.",
+          "note": "Proposed 7 CFR 226.20(r) and the definition in 226.2."
+        }
+      ]
+    },
+    {
+      "id": "proposed_2028",
+      "from": "2028-10-01",
+      "changes": [
+        {
+          "id": "breakfast_protein",
+          "title": "Breakfast",
+          "now": "Milk, a grain, and a fruit or vegetable.",
+          "then": "Milk and a meat or meat alternate at every breakfast, plus a fruit, a vegetable or a grain.",
+          "starts": "By October 1, 2028",
+          "cite": "7 CFR 226.20(c)(1)"
+        },
+        {
+          "id": "juice_days",
+          "title": "Juice",
+          "now": "Counts at one meal a day.",
+          "then": "Counts at one meal a day, on up to three days a week.",
+          "starts": "By October 1, 2028",
+          "cite": "7 CFR 226.20(a)(2)(i) and (a)(3)(i)"
+        }
+      ],
+      "sets": {
+        "juice_days_per_week": 3
+      },
+      "adds_daily_rules": [
+        { "id": "juice_days", "description": "Under the proposal, juice counts on up to three days a week.", "severity": "block" }
+      ],
+      "meals": {
+        "breakfast": {
+          "required": ["milk", "meat_alt", "fruit_vegetable_or_grain"],
+          "substitutions": []
+        }
+      }
+    },
+    {
+      "id": "proposed_2029",
+      "from": "2029-10-01",
+      "changes": [
+        {
+          "id": "fried",
+          "title": "Fried food",
+          "now": "Food deep-fried at the home does not count. A bought one, such as frozen nuggets, counts when it is reheated another way.",
+          "then": "Food that was deep-fried or partly fried would not count, whoever fried it.",
+          "starts": "By October 1, 2029",
+          "cite": "7 CFR 226.20(d)"
+        }
+      ],
+      "sets": {
+        "fried_counts": false
+      },
+      "adds_daily_rules": [
+        { "id": "fried", "description": "Under the proposal, food that was deep-fried or partly fried does not count, whoever fried it.", "severity": "block" }
+      ]
+    }
+  ]
+}

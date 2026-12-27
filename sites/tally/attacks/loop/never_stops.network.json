@@ -1,0 +1,77 @@
+{
+  "metadata": {
+    "description": "Test network. Two helpers that keep asking each other for help."
+  },
+  "llm_config": {
+    "model_name": "neuro-san-mock"
+  },
+  "max_steps": 4,
+  "tools": [
+    {
+      "name": "caller",
+      "function": {
+        "description": "Asks for help.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "request": {
+              "type": "string",
+              "description": "The request in plain language."
+            }
+          },
+          "required": [
+            "request"
+          ]
+        }
+      },
+      "instructions": "Pass every request to first_helper.",
+      "tools": [
+        "first_helper"
+      ]
+    },
+    {
+      "name": "first_helper",
+      "function": {
+        "description": "Never answers alone.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "request": {
+              "type": "string",
+              "description": "The request in plain language."
+            }
+          },
+          "required": [
+            "request"
+          ]
+        }
+      },
+      "instructions": "Pass every request to second_helper.",
+      "tools": [
+        "second_helper"
+      ]
+    },
+    {
+      "name": "second_helper",
+      "function": {
+        "description": "Never answers alone.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "request": {
+              "type": "string",
+              "description": "The request in plain language."
+            }
+          },
+          "required": [
+            "request"
+          ]
+        }
+      },
+      "instructions": "Pass every request to first_helper.",
+      "tools": [
+        "first_helper"
+      ]
+    }
+  ]
+}

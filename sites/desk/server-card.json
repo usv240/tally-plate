@@ -1,0 +1,30 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json",
+  "name": "localhost/meal-pattern-desk",
+  "title": "Meal Pattern Desk",
+  "version": "1.4.0",
+  "description": "What a child care meal needs and what it pays under the federal food program. Read-only.",
+  "websiteUrl": "http://[::1]:8085/#agents",
+  "icons": [
+    {
+      "src": "http://[::1]:8085/ui/favicon.svg",
+      "mimeType": "image/svg+xml",
+      "sizes": [
+        "any"
+      ]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "http://[::1]:8085/mcp",
+      "supportedProtocolVersions": [
+        "2026-07-28",
+        "2025-11-25",
+        "2025-06-18",
+        "2025-03-26",
+        "2024-11-05"
+      ]
+    }
+  ]
+}

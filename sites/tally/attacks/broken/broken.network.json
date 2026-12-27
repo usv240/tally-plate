@@ -1,0 +1,33 @@
+{
+  "metadata": {
+    "description": "Test network. It names a tool that nobody wrote."
+  },
+  "llm_config": {
+    "model_name": "neuro-san-mock"
+  },
+  "max_steps": 4,
+  "tools": [
+    {
+      "name": "front",
+      "function": {
+        "description": "Front agent.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "request": {
+              "type": "string",
+              "description": "The request in plain language."
+            }
+          },
+          "required": [
+            "request"
+          ]
+        }
+      },
+      "instructions": "Use lost_tool.",
+      "tools": [
+        "lost_tool"
+      ]
+    }
+  ]
+}

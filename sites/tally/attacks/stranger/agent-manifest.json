@@ -1,0 +1,24 @@
+{
+  "brand": "Tally Plate attack test: stranger",
+  "networks": [
+    {
+      "name": "stranger_claim",
+      "front_man": "sender",
+      "hocon": "./stranger_claim.network.json",
+      "description": "Test network. It tries to send a claim to a site this page has not agreed to."
+    }
+  ],
+  "llm_router": {
+    "base_url": "browser://mock",
+    "mock": true
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "A test network. Tally Plate runs it on purpose to show what the runtime refuses."
+  },
+  "deployment": {
+    "mode": "static"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "brand": "Tally Plate attack test: broken",
+  "networks": [
+    {
+      "name": "broken",
+      "front_man": "front",
+      "hocon": "./broken.network.json",
+      "description": "Test network. It names a tool that nobody wrote."
+    }
+  ],
+  "llm_router": {
+    "base_url": "browser://mock",
+    "mock": true
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "A test network. Tally Plate runs it on purpose to show what the runtime refuses."
+  },
+  "deployment": {
+    "mode": "static"
+  }
+}

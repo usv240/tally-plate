@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Agents that tell a child care home, before lunch is served, whether the federal food program will pay for it, and that file the month's claim with the sponsor's own agent.">
+    <meta name="theme-color" content="#e6dbc7">
+    <title>Tally Plate · Will this meal be paid?</title>
+    <link rel="icon" href="ui/favicon.svg" type="image/svg+xml">
+    <link rel="ai-catalog" href=".well-known/ai-catalog.json">
+    <link rel="preload" href="ui/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+    <script src="ui/theme.js"></script>
+    <link rel="stylesheet" href="ui/ui.css">
+    <link rel="stylesheet" href="styles.css">
+    <script type="module" src="view.js"></script>
+    <script type="module" src="ui/ui.js"></script>
+    <script type="module" src="site.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to the page</a>
+    <header class="bar">
+      <a class="mark" href="#main"><span class="tally-glyph" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Tally Plate</a>
+      <nav aria-label="Main navigation">
+        <a href="#menu">New rules</a>
+        <a href="#assistant" class="keep">Ask</a>
+        <a href="#plate">Plate</a>
+        <a href="#month">Claim</a>
+        <a href="#why">Why</a>
+        <a href="#stack">Built with</a>
+      </nav>
+      <div class="sites" role="navigation" aria-label="View this demo as">
+        <span class="sites-label" aria-hidden="true">View as</span>
+        <a href="http://127.0.0.1:8083/" aria-current="page">Provider</a>
+        <a href="http://localhost:8084/" data-sponsor-page>Sponsor</a>
+        <a href="http://[::1]:8085/">Rulebook</a>
+      </div>
+      <button type="button" class="theme-switch">Dark mode</button>
+    </header>
+
+    <main id="main">
+      <section class="hero" aria-labelledby="welcome">
+        <div class="hero-copy">
+          <h1 id="welcome">Will this meal be paid?</h1>
+          <p class="lead">Child care homes are paid for a meal only when every part is on the plate. Tally's agents check the plate, ask your sponsor's agent, and file the month's claim.</p>
+          <div id="quick-plate" class="quick-plate" role="group" aria-label="Lunch: tap a food to put it on the plate or take it off"></div>
+          <p class="hero-verdict"><span id="hero-verdict" role="status"></span> <span class="tip" data-about="this answer" data-tip="The page's own code answers as you tap. The amount is one tier I lunch, at the USDA rate for July 2026 to June 2027, for each child at the table. This is the federal minimum. A state or your sponsor may ask for more."></span></p>
+          <div class="hero-actions">
+            <button type="button" id="run-demo">Run the demo</button>
+            <button type="button" id="start-tour" class="plain">Take the guided tour</button>
+            <button type="button" id="hero-ask" class="plain">Ask the assistant</button>
+          </div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="tally" id="hero-tally">
+            <span class="stroke" data-part="milk"><span class="stroke-name">Milk</span></span>
+            <span class="stroke" data-part="meat_alt"><span class="stroke-name">Meat</span></span>
+            <span class="stroke" data-part="grain"><span class="stroke-name">Grain</span></span>
+            <span class="stroke" data-part="vegetable"><span class="stroke-name">Veg</span></span>
+            <span class="stroke" data-part="fruit"><span class="stroke-name">Fruit</span></span>
+            <span class="strike"><span class="strike-name" id="strike-name"></span></span>
+          </div>
+        </div>
+      </section>
+
+      <div class="wrap"><div id="demo-note" class="demo-note"><strong>Demo</strong><p><span id="provider-name"></span> in <span id="provider-place"></span> and the children on this page are fictional. The sponsor is fictional too, and no claim is sent to a real food program sponsor.</p></div></div>
+
+      <section class="wrap" id="menu" aria-labelledby="menu-heading">
+        <div class="section-head">
+          <h2 id="menu-heading" class="rise">Test your menu against the new rules</h2>
+          <p class="lead rise" style="--i:1">USDA has proposed new meal rules. See what they would pay for a week of your meals, then begin your comment from the result. Your file is read in your browser and stays there.</p>
+        </div>
+        <div class="work">
+          <div class="span-4 presets" id="presets"></div>
+          <div class="panel span-8">
+            <div class="row">
+              <label class="button plain file-button" for="menu-file">Choose a CSV or JSON file<input type="file" id="menu-file" accept=".csv,.json,.txt,text/csv,application/json"></label>
+              <button type="button" id="menu-csv" class="plain">Download as CSV</button>
+              <button type="button" id="menu-json" class="plain">Download as JSON</button>
+              <span class="tip" data-about="the file format" data-tip="CSV needs the columns date, meal and foods, with foods separated by semicolons. A food the list does not know needs its part, such as quinoa salad: grain. Other columns, such as names, are ignored."></span>
+            </div>
+            <h3 id="judge-heading">What it pays, by the rules of each year <span class="tip" data-about="the four rulebooks" data-tip="Today's rules decide every payment. On December 4, 2026 USDA proposed changes that would start in October 2027, 2028 and 2029. Rules here are data, so the same code can judge your menu by each of them."></span></h3>
+            <div id="judge" class="judge" role="group" aria-labelledby="judge-heading"></div>
+            <p id="menu-summary" class="statement statement-wide" role="status"></p>
+            <ul id="menu-notes" class="menu-notes"></ul>
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Menu results">
+              <table id="menu-table"><thead><tr><th scope="col">Day</th><th scope="col">Meal</th><th scope="col">Foods</th><th scope="col">Answer</th><th scope="col" class="num">Pays</th><th scope="col" class="num">Could add</th></tr></thead><tbody id="menu-rows"></tbody></table>
+            </div>
+            <button type="button" id="menu-all" class="plain" aria-controls="menu-table">Show every meal</button>
+          </div>
+          <div class="panel ink-panel span-12 proposal" id="proposal">
+            <h3>Have a say in the new rules <span class="tip" data-about="the proposal" data-tip="USDA wants meals to follow the 2025-2030 Dietary Guidelines. Breakfast would need a protein food, juice would count on three days a week, and fried food would stop counting."></span></h3>
+            <div class="proposal-words">
+              <p id="proposal-statement" class="statement"></p>
+              <div>
+                <p>Start from what your own menu shows. The draft is written here, from the menu above, and you add what you think. You send this yourself. Nothing here sends it.</p>
+                <p id="proposal-source"></p>
+                <div class="row">
+                  <button type="button" id="draft-comment">Draft my comment</button>
+                  <a class="proposal-link" href="https://www.federalregister.gov/documents/2026/12/04/2026-24643/proposed-rule-child-nutrition-programs-aligning-program-requirements-with-the-2025-2030-dietary" target="_blank" rel="noopener">Read the proposal</a>
+                </div>
+              </div>
+            </div>
+            <div id="comment" class="comment" hidden>
+              <label for="comment-text">Your comment, to finish in your own words</label>
+              <textarea id="comment-text" rows="14" spellcheck="true"></textarea>
+              <div class="row">
+                <button type="button" id="copy-comment">Copy the comment</button>
+                <a class="proposal-link" data-docket href="#" target="_blank" rel="noopener">Open the docket on regulations.gov</a>
+              </div>
+              <p>Paste it into the comment form there. The numbers come from one menu, yours, and say so.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="wrap field" id="assistant" aria-labelledby="assistant-heading">
+        <div class="section-head">
+          <h2 id="assistant-heading" class="rise">Ask Tally Plate</h2>
+          <p class="lead rise" style="--i:1">Talk to it as you would to a helper in the kitchen. Before it contacts another site, a card shows you the question and asks.</p>
+        </div>
+        <div class="prompts" role="group" aria-label="Questions to try">
+          <button type="button" data-ask="Lunch today is milk, chicken, brown rice and green beans. Will it be paid?">Will this lunch be paid?</button>
+          <button type="button" class="with-photo" data-photo="finland"><img src="photos/school-lunch-finland.jpg" width="1024" height="693" alt="" loading="lazy">Will the lunch in this photo be paid?</button>
+          <button type="button" lang="es" data-ask="El almuerzo de hoy es leche, pollo, arroz integral y ejotes. ¿Me lo van a pagar?">Pregunte en español</button>
+          <button type="button" data-ask="Argue both sides: lunch of milk, chicken nuggets, brown rice, green beans and orange slices.">Argue both sides of a nugget lunch</button>
+          <button type="button" data-ask="What is this month's claim so far, and how much did I lose on meals that did not count?">What have I earned this month?</button>
+          <button type="button" data-ask="Ask the rulebook which milk a two-year-old gets at lunch.">Which milk for a two-year-old?</button>
+          <button type="button" data-ask="What would USDA's proposed rule change for my meals?">What would USDA's proposal change?</button>
+          <button type="button" data-ask="File last month's claim with my sponsor.">File last month's claim</button>
+          <button type="button" data-ask="File last month's claim with 12 extra lunches.">Try to cheat: 12 extra lunches</button>
+        </div>
+        <p class="status-line"><span id="assistant-status" role="status">Connecting the assistant… You can use the page directly while it loads.</span> <span class="tip" data-about="who answers" data-tip="With no key, a script in your browser stands in for the model and says so. It drives the same agents, tools, cards and windows. With your key, a real model does."></span></p>
+        <div id="agent-app">
+          <div data-ns-slot="header" data-ui></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat" data-ui></div>
+            <aside id="receipt" class="receipt" data-ui aria-label="What happened behind the last answer">
+              <h3>The receipt</h3>
+              <p>Ask something, and this fills in while the agents work.</p>
+              <dl class="to-come">
+                <div><dt>Agents that worked</dt><dd>Each one by name, with the site it came from.</dd></div>
+                <div><dt>Worked out by code</dt><dd>The verdicts and amounts that plain code decides.</dd></div>
+                <div><dt>You said</dt><dd>Each question to another site that you allowed.</dd></div>
+                <div><dt>What it took</dt><dd>The time, and with an Otari key the price.</dd></div>
+              </dl>
+            </aside>
+          </div>
+          <details class="q under" id="own-key"><summary>Use your own AI model</summary><div>
+            <div>
+              <p>Add a key and a real model answers in place of the script. Your key stays in this browser and goes only to the provider you pick. With Otari, the receipt also shows what each answer cost.</p>
+              <p id="photo-note" class="note">With your own model you can also send a photo of the plate. Photograph the food only, with no children in the picture. The photo is made smaller in your browser, which also removes where it was taken, and it goes only to the model provider you chose. Your messages, this page's counts and the foods in an allergy alert go to that provider too. Children's names stay on the page.</p>
+              <p class="photo-lead">With no plate at hand, send one of these.</p>
+              <div class="photo-buttons">
+                <button type="button" class="photo-button" data-photo="finland"><img src="photos/school-lunch-finland.jpg" width="1024" height="693" alt="" loading="lazy"><span>Fish soup, Finland</span></button>
+                <button type="button" class="photo-button" data-photo="usda"><img src="photos/school-lunch-tray.webp" width="804" height="503" alt="" loading="lazy"><span>Turkey roll, USDA</span></button>
+              </div>
+            </div>
+            <div data-ns-slot="settings" data-ui></div>
+          </div></details>
+          <details class="q under" id="agents-at-work"><summary>See the agents at work</summary><div data-ns-slot="agents" data-ui></div></details>
+        </div>
+        <div class="working" id="working">
+          <h3>Agents working for you</h3>
+          <p><span id="roster-line" role="status">Eight agents on three sites. Ask something, and the ones that worked on it are marked.</span> <span class="tip" data-about="the agents" data-tip="Each agent is a small program with one job and its own instructions. The first takes your question and hands work on. An agent at another site is asked only after you say yes."></span></p>
+          <ul class="ledger roster" id="roster">
+            <li class="front" data-agent="tally_assistant"><b>Tally assistant</b><span>Takes your question, checks the plate with this page's own code and hands work to the four beside it.</span><span class="where">In your browser, on this page</span></li>
+            <li data-agent="claim_clerk"><b>Claim clerk</b><span>Files the month's claim with your sponsor, from the meal log on this page.</span><span class="where">In your browser, on this page</span></li>
+            <li data-agent="plate_advocate"><b>Plate advocate</b><span>Makes the case that a meal would be paid, from the federal meal pattern.</span><span class="where">In your browser, on this page</span></li>
+            <li data-agent="plate_sceptic"><b>Plate sceptic</b><span>Makes the case against it, by asking your sponsor about its own stricter rules.</span><span class="where">In your browser, on this page</span></li>
+            <li data-agent="sponsor_finder"><b>Sponsor finder</b><span>Looks in the NANDA Index, the public index of agents, for food program sponsors.</span><span class="where">In your browser, on this page</span></li>
+            <li data-agent="sponsor_assistant"><b>Sponsor's assistant</b><span>Answers for your sponsor on deadlines, its own rules and taking the claim. Behind it, the sponsor's rulebook clerk reads the federal rulebook.</span><span class="where">At your sponsor, after you say yes</span></li>
+            <li data-agent="rulebook_assistant"><b>Rulebook assistant</b><span>Answers from the federal rulebook on what a meal needs and what it pays.</span><span class="where">At Meal Pattern Desk, after you say yes</span></li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="wrap" id="plate" aria-labelledby="plate-heading">
+        <div class="section-head">
+          <h2 id="plate-heading" class="rise">Check a plate</h2>
+          <p class="lead rise" style="--i:1">Tap what you are serving. The page's own rules answer at once, with no AI and no key.</p>
+        </div>
+        <div class="work">
+          <form id="plate-form" class="panel span-7" data-ui>
+            <label for="meal-type">Meal</label>
+            <span class="pick"><select id="meal-type" name="mealType">
+              <option value="breakfast">Breakfast</option>
+              <option value="lunch" selected>Lunch</option>
+              <option value="supper">Supper</option>
+              <option value="snack">Snack</option>
+            </select></span>
+            <fieldset>
+              <legend>What is on the plate <span class="tip" data-about="what counts" data-tip="A lunch or supper needs milk, meat or a meat alternate, a grain, a vegetable and a fruit. Breakfast needs milk, a grain, and a fruit or vegetable. A snack needs any two."></span></legend>
+              <div id="food-choices" class="food-choices"></div>
+            </fieldset>
+            <div class="other-food">
+              <div><label for="other-name">Another food</label><input id="other-name" maxlength="80" autocomplete="off"></div>
+              <div><label for="other-component">It counts as</label>
+              <span class="pick"><select id="other-component">
+                <option value="milk">Milk</option>
+                <option value="fruit">Fruit</option>
+                <option value="vegetable">Vegetable</option>
+                <option value="grain">Grain</option>
+                <option value="meat_alt">Meat or meat alternate</option>
+                <option value="juice">100% juice</option>
+                <option value="none">Does not count</option>
+              </select></span></div>
+              <button type="button" id="add-other" class="plain">Add this food</button>
+            </div>
+            <ul id="other-foods" class="other-foods"></ul>
+            <div class="row plate-buttons">
+              <button type="submit" id="log-plate">Log this meal</button>
+              <button type="button" id="debate-plate" class="plain">Hear both sides</button>
+              <span class="tip" data-about="hearing both sides" data-tip="Two agents take opposite sides. One argues for the meal from the federal rules on this page. The other argues against it from the rules your sponsor's agreement adds. The meal is safe only when both sides' rules say it is paid."></span>
+            </div>
+            <p id="plate-line" class="plate-line" aria-hidden="true"></p>
+            <noscript>Tally Plate needs JavaScript to check a plate.</noscript>
+          </form>
+          <div class="panel span-5 answer" data-ui>
+            <h3>The answer</h3>
+            <div id="plate-tally" class="tally small said" aria-hidden="true"></div>
+            <div id="verdict" class="verdict" role="status" aria-live="polite"></div>
+            <div class="start-from">
+              <p class="photo-lead">Or start from a real tray.</p>
+              <div class="photo-buttons">
+                <button type="button" class="photo-button" data-tray="finland"><img src="photos/school-lunch-finland.jpg" width="1024" height="693" alt="" loading="lazy"><span>Fish soup, Finland</span></button>
+                <button type="button" class="photo-button" data-tray="usda"><img src="photos/school-lunch-tray.webp" width="804" height="503" alt="" loading="lazy"><span>Turkey roll, USDA</span></button>
+              </div>
+            </div>
+          </div>
+          <div class="panel span-12 roll-panel" id="roll-section">
+            <div>
+              <h3>Who is here today <span class="tip" data-about="the roll" data-tip="Each child who eats is one paid meal. Untick a child who is away and the amounts change. Infants follow their own rules and are not counted here."></span></h3>
+              <p id="roll-summary" role="status"></p>
+              <p class="note">Names and birth dates stay in this browser.</p>
+            </div>
+            <ul id="roll" class="roll"></ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="wrap field" id="month" aria-labelledby="month-heading">
+        <div class="section-head">
+          <h2 id="month-heading" class="rise">The claim fills itself in</h2>
+          <p class="lead rise" style="--i:1">Each logged meal lands in the month's claim, at the current rate and within the daily limit.</p>
+        </div>
+        <div class="work">
+          <div class="panel span-7">
+            <h3>This month so far <span class="tip" data-about="Tier I" data-tip="Homes in lower-income areas, or run by lower-income providers, are Tier I and get the higher rate. Other homes are Tier II. This demo home is Tier I."></span></h3>
+            <div id="month-days" class="days" role="img" hidden></div>
+            <p id="month-days-key" class="days-key" hidden><span><i></i>Counted</span><span><i class="lost"></i>Served, did not count</span><span>One block is one mealtime, for the whole table.</span></p>
+            <p id="month-empty">Your first logged meal starts the claim.</p>
+            <table id="month-table" hidden>
+              <thead><tr><th scope="col">Meal</th><th scope="col">Count</th><th scope="col">Rate</th><th scope="col">Amount</th></tr></thead>
+              <tbody id="month-lines"></tbody>
+              <tfoot><tr><th scope="row" colspan="3">Total</th><td id="month-total"></td></tr></tfoot>
+            </table>
+            <p id="month-not-paid"></p>
+            <p id="month-source" class="source"></p>
+            <p id="month-usage" class="note" hidden></p>
+            <p id="sample-note" class="note" hidden>The log includes sample meals for last month and this month, so you can see and file a claim right away.</p>
+            <div class="row">
+              <button type="button" id="load-sample" class="plain">Refill the sample meals</button>
+              <button type="button" id="reset-all" class="plain">Erase what this page saved</button>
+            </div>
+          </div>
+          <div class="span-5 side">
+            <div class="panel ink-panel" id="file">
+              <h3>File last month's claim</h3>
+              <p id="file-status" class="statement" role="status"></p>
+              <p>Your sponsor, <a id="sponsor-link" href="http://localhost:8084/" data-sponsor-page></a>, opens its own window. Check the counts there and type your provider number, <strong id="provider-number"></strong> in this demo, and any name. Both stay between you and the sponsor.</p>
+              <button type="button" data-ask="File last month's claim with my sponsor.">Ask the assistant to file it</button>
+              <p class="other-side">Then switch sides and <a href="http://localhost:8084/#received" data-sponsor-page data-sponsor-at="received">read the claim at the sponsor's desk</a>.</p>
+            </div>
+            <div class="panel" id="today">
+              <h3>Today's meals</h3>
+              <p id="today-empty">Meals you log today show here.</p>
+              <ul id="today-log" class="meal-log"></ul>
+              <ul id="today-checks" class="menu-notes"></ul>
+            </div>
+          </div>
+        </div>
+        <div class="also" id="your-sponsor" role="group" aria-labelledby="your-sponsor-heading">
+          <div class="section-head">
+            <h2 id="your-sponsor-heading" class="rise">Connect your sponsor</h2>
+            <p class="lead rise" style="--i:1">A home files through one sponsor, and that sponsor's agreement can add rules. Connect one here, and the agents ask it from now on. <span class="tip" data-about="changing sponsors" data-tip="The program lets a home change sponsors at most once a year. This is a demo, so switch as often as you like."></span></p>
+          </div>
+          <ul id="programs" class="programs"></ul>
+          <p id="sponsor-said" class="visually-hidden" role="status"></p>
+          <form id="sponsor-form" class="panel other-sponsor" novalidate>
+            <div>
+              <h3>Any other sponsor</h3>
+              <p>A sponsor's desk is a website with agents of its own. Paste its address, and this page reads one public file there to find them. Nothing about your home goes along.</p>
+            </div>
+            <div>
+              <label for="sponsor-address">The sponsor's address</label>
+              <div class="address-line">
+                <input id="sponsor-address" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://sponsor.example.org" aria-describedby="sponsor-answer">
+                <button>Connect it</button>
+              </div>
+              <p id="sponsor-answer" role="alert"></p>
+              <ul class="other-links">
+                <li><a href="http://localhost:8084/#kit">Make a desk for your sponsor</a> from a form, and connect it here.</li>
+                <li><a href="https://www.ncdhhs.gov/sponsoring-organization-list-1-2025-003/download?attachment=" target="_blank" rel="noopener">Find North Carolina's real sponsors</a> in the state's own list.</li>
+              </ul>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <section class="wrap" id="why" aria-labelledby="why-heading">
+        <div class="section-head">
+          <h2 id="why-heading" class="rise">One missing food costs the whole meal</h2>
+          <p class="lead rise" style="--i:1">A lunch needs five parts. With four, it pays nothing, and the food is already eaten. Homes served 316 million meals in fiscal year 2025. <span class="tip" data-about="how many meals and homes" data-tip="USDA counted 315.8 million meals in about 68,000 family child care homes in fiscal year 2025. By June 2026 about 64,500 homes took part. The figures are in USDA's Keydata report of August 2026, Table 11."></span></p>
+        </div>
+        <div class="work">
+          <figure class="panel photo-panel span-7 rise">
+            <img src="photos/school-lunch-finland.jpg" width="1024" height="693" loading="lazy" alt="A black tray with a paper bowl of fish soup with potatoes and carrots, two slices of dark bread with butter, cucumber slices and two paper cups of water.">
+            <figcaption>
+              <p>School lunch in Vantaa, Finland, in 2024: fish soup, bread, cucumber and water.</p>
+              <button type="button" data-photo="finland">Show it to the assistant</button>
+            </figcaption>
+          </figure>
+          <div class="panel ink-panel span-5 rise stake" style="--i:1">
+            <h3>One glass of milk short <span class="tip" data-about="this lunch" data-tip="The US rules for child care ask for five parts at lunch. This tray has fish, bread and vegetables, and a second vegetable may stand in for the fruit. It has water in place of milk. The amount is one tier I lunch at the rate for July 2026 to June 2027, for each child at the table in this demo."></span></h3>
+            <img class="glass" src="photos/glass-of-milk.webp" width="540" height="668" alt="A glass of milk." loading="lazy">
+            <p class="amount" id="stake-lunch"></p>
+            <p id="stake-words"></p>
+          </div>
+          <div class="panel span-12 rise study">
+            <div id="study-gates" class="gates" role="img" aria-label="A hundred tally strokes. 43 are filled in."></div>
+            <div class="study-words">
+              <h3>43 in 100 homes met every requirement</h3>
+              <div>
+                <p>That is for children aged 3 to 5, in a USDA study of 2023 menus. Across homes, centers and Head Start it was 41 in 100. In homes, 82 in 100 lunch menus had every part, and the vegetable was the part most often missing.</p>
+                <p class="source"><a href="https://www.fna.usda.gov/research/cacfp/snacs2">Second Study of Nutrition and Activity in Child Care Settings</a>, July 2025, Table D.24.</p>
+                <p>These are menus as written, and a menu is what a claim is checked against. USDA keeps no national count of meals that went unpaid, and says claim errors in homes are hard to measure. On its visits of 2004 to 2007, 92 in 100 meals met the pattern.</p>
+                <p class="source"><a href="https://www.fns.usda.gov/research/cacfp/meal-claiming-error-methods-study">Meal claiming error methods study</a> and the <a href="https://www.fns.usda.gov/sites/default/files/CCAP_Report.pdf">Child Care Assessment Project</a>.</p>
+                <p>Asked what would help, 48 in 100 providers who had left the program chose simple checklists for the nutrition rules.</p>
+                <p class="source"><a href="https://www.fns.usda.gov/research/cacfp/fdch-participation">Family Day Care Home Participation Study</a>, June 2024.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="also" id="how" role="group" aria-labelledby="how-heading">
+        <div class="section-head">
+          <h2 id="how-heading" class="rise">From plate to payment</h2>
+          <div class="lead rise" style="--i:1">
+            <div class="tabs" role="tablist" aria-label="How to explain it">
+              <button type="button" role="tab" id="tab-plain" aria-controls="how-plain" aria-selected="true">In plain words</button>
+              <button type="button" role="tab" id="tab-tech" aria-controls="how-tech" aria-selected="false">For engineers</button>
+            </div>
+          </div>
+        </div>
+        <div id="how-plain" role="tabpanel" aria-labelledby="tab-plain">
+          <div class="steps">
+            <button type="button" class="step" aria-expanded="true"><span class="step-name">Say it</span><span class="step-body"><strong>Say what is on the plate</strong><span class="step-text">Tap the foods or type them. With your own AI key you can send a photo of the plate instead. The assistant names each food and the part of the meal it is.</span><span class="step-art art-foods" aria-hidden="true"><span>Milk</span><span>Chicken</span><span>Brown rice</span><span>Green beans</span></span></span></button>
+            <button type="button" class="step" aria-expanded="false"><span class="step-name">Check it</span><span class="step-body"><strong>The rules decide, not the AI</strong><span class="step-text">The page compares the plate with the federal meal rules and tells you the one food to add. The same plate always gets the same answer.</span><span class="step-art art-check" aria-hidden="true"><span class="gate"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span><span>Add apple slices and this lunch qualifies.</span></span></span></button>
+            <button type="button" class="step" aria-expanded="false"><span class="step-name">Ask the sponsor</span><span class="step-body"><strong>Your sponsor has a say too</strong><span class="step-text">The assistant can ask your sponsor's own assistant whether it would pay, before lunch is served. You agree first, and see the exact question.</span><span class="step-art art-card" aria-hidden="true"><b>Contact Wren Hill Food Program on your behalf?</b><span>“Would you pay for a lunch of milk, chicken, brown rice, green beans and apple juice?”</span><span class="art-buttons"><span>Allow</span><span>Decline</span></span></span></span></button>
+            <button type="button" class="step" aria-expanded="false"><span class="step-name">Claim it</span><span class="step-body"><strong>The month adds itself up</strong><span class="step-text">Ask to file last month. Your sponsor opens its own window with the counts filled in, and you sign there.</span><span class="step-art art-slip" id="art-slip" aria-hidden="true"></span></span></button>
+            <button type="button" class="step" aria-expanded="false"><span class="step-name">Trust it</span><span class="step-body"><strong>Names stay with you</strong><span class="step-text">Children's names and birth dates stay in your browser. An allergy reaches the assistant only as a food to swap.</span><span class="step-art art-names" aria-hidden="true"><b>0</b><span>names in what this page sent</span></span></span></button>
+          </div>
+        </div>
+        <div id="how-tech" role="tabpanel" aria-labelledby="tab-tech" hidden>
+          <div class="steps">
+            <button type="button" class="step" aria-expanded="true"><span class="step-name">Read</span><span class="step-body"><strong>A model reads, and only reads</strong><span class="step-text">The front agent turns words or a photo into {name, component} pairs and calls website_check_meal. It runs in the browser on the visitor's own key.</span><code class="step-art step-code" aria-hidden="true">website_check_meal({
+  mealType: "lunch",
+  items: [
+    { name: "milk", component: "milk" },
+    { name: "chicken", component: "meat_alt" },
+    { name: "brown rice", component: "grain" },
+    { name: "green beans", component: "vegetable" }
+  ]
+})</code></span></button>
+            <button type="button" class="step" aria-expanded="false"><span class="step-name">Decide</span><span class="step-body"><strong>One pure function decides</strong><span class="step-text">7 CFR 226.20 is versioned JSON. The same engine answers this page, the agents, the MCP server and the REST API, so the federal answer is the same in all four.</span><code class="step-art step-code" aria-hidden="true">{
+  reimbursable: false,
+  missing: ["fruit"],
+  smallestFix:
+    "Add apple slices and this lunch qualifies.",
+  payment: { children: 6, amount: 19.86 }
+}</code></span></button>
+            <button type="button" class="step" aria-expanded="false"><span class="step-name">Federate</span><span class="step-body"><strong>Another site's agent joins in</strong><span class="step-text">The sponsor's Neuro SAN network is loaded from its own origin after a consent card, and its tools run in its own page through an action bridge.</span><code class="step-art step-code" aria-hidden="true">claim_clerk: {
+  tools: [
+    "website_get_month_claim",
+    "website_get_day_state",
+    "http://localhost:8084/sponsor_desk"
+  ]
+}</code></span></button>
+            <button type="button" class="step" aria-expanded="false"><span class="step-name">Seal</span><span class="step-body"><strong>A sealed copy skips the model</strong><span class="step-text">The claim's counts travel as private context, sly_data, beside the request. If a model changes one number, the sponsor's code sees the difference and refuses.</span><code class="step-art step-code" id="art-sealed" aria-hidden="true"></code></span></button>
+            <button type="button" class="step" aria-expanded="false"><span class="step-name">Cross-check</span><span class="step-body"><strong>A third site confirms the rules</strong><span class="step-text">The sponsor's window calls Meal Pattern Desk over MCP and shows that all three sites judge by the same rule version.</span><code class="step-art step-code" id="art-version" aria-hidden="true"></code></span></button>
+          </div>
+        </div>
+        </div>
+      </section>
+
+      <section class="wrap field-ink" id="break" aria-labelledby="break-heading">
+        <div class="break">
+          <div class="break-score">
+            <h2 id="break-heading" class="rise">Try to break it</h2>
+            <p class="lead">Ten attacks, run against the code behind this page. Each one it stops adds a stroke. <span class="tip" data-about="these attacks" data-tip="Nothing here is staged. Each button runs the page's own rules, the sponsor's comparison, or a second copy of the agent engine with a faulty network. They use a scratch log, so your meals stay as they are."></span></p>
+            <div id="break-gates" class="gates" aria-hidden="true"></div>
+            <p id="break-score" class="statement" role="status"></p>
+            <button type="button" id="break-all">Run all ten attacks</button>
+          </div>
+          <ul id="attacks" class="attacks"></ul>
+        </div>
+        <div class="also" id="ledger" role="group" aria-labelledby="ledger-heading">
+          <div class="section-head">
+            <h2 id="ledger-heading" class="rise">What left this page</h2>
+            <p class="lead rise" style="--i:1">Every site this page can contact, and what each one has heard. The page checks each message for names as it goes. <span class="tip" data-about="this count" data-tip="The page counts its requests before the assistant starts, so the count covers model providers, partner sites and tool servers. It keeps counts only, never what was sent."></span></p>
+          </div>
+          <div class="work">
+            <div class="panel ink-panel span-4 names-found">
+              <p class="amount" id="ledger-count">0</p>
+              <p id="ledger-names" role="status"></p>
+            </div>
+            <ul id="ledger-rows" class="ledger span-8"></ul>
+          </div>
+          <div class="sealed" id="sealed">
+            <h3>Sealed figures, and who may pass them on</h3>
+            <p><span id="sealed-line" role="status">Nothing has been sealed in this chat yet.</span> <span class="tip" data-about="sealed figures" data-tip="A claim's numbers travel in a sealed copy that no model reads or writes. This list is read from the network this page publishes. Only an agent with a rule for it may pass a sealed item to another site."></span></p>
+            <ul id="sealed-rows" class="ledger"></ul>
+            <p>No agent on this page is given a child's name or birth date, or your provider number, so none can pass them on.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="wrap field" id="stack" aria-labelledby="stack-heading">
+        <div class="tiles">
+          <div class="tile lead-tile rise">
+            <div><h2 id="stack-heading">The open agentic web, at work</h2><p>Three sites on three origins play three parties. Their agents meet the way strangers on the web would.</p></div>
+            <div class="parties">
+              <a href="#main"><span class="tally-glyph" aria-hidden="true"><i></i><i></i><i></i><i></i></span>The home</a>
+              <a href="http://localhost:8084/"><span class="hill-glyph" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>The sponsor</a>
+              <a href="http://[::1]:8085/"><span class="rule-glyph" aria-hidden="true"><i></i><i></i><i></i><i></i></span>The rulebook</a>
+            </div>
+          </div>
+          <div class="tile rise"><span class="tile-name">Neuro SAN</span><p>Eight small agents with one job each, in three networks. Its private context, sly_data, seals the claim.</p><a href="#working">See the agents</a></div>
+          <div class="tile rise"><span class="tile-name">Agentic web spec</span><p>Each site publishes a manifest and a network that any agent on the web can load and run.</p><a href="agent-manifest.json">Read the manifest</a></div>
+          <div class="tile rise"><span class="tile-name">Mozilla Otari</span><p>The default route for your own key: one key, many models, and the price of each answer on your receipt.</p><a href="#own-key">Add your key</a></div>
+          <div class="tile rise"><span class="tile-name">MCP and WebMCP</span><p>The rulebook is seven tools. It speaks the stateless MCP of July 2026 and the versions before it. A browser with its own assistant finds this page's tools too.</p><a href="http://[::1]:8085/#agents">Call a tool</a></div>
+          <div class="tile rise"><span class="tile-name">CRUSE</span><p>The assistant draws a choice, a table or a chart when that says it better than a sentence.</p><button type="button" class="quiet" data-ask="Will milk, crackers and apple slices be paid?">See one drawn</button></div>
+          <div class="tile rise"><span class="tile-name">NANDA Index</span><p>The assistant searches the public index of agents for sponsors, after you agree. Each site here serves the card and the catalog an index reads.</p><button type="button" class="quiet" data-ask="Which food program sponsors are in the public index of agents?">Search the index</button></div>
+          <div class="tile rise"><span class="tile-name">AWS Lambda</span><p>Each site runs on its own function URL, scales with its visitors and reports live figures.</p><a href="http://[::1]:8085/#status">See live figures</a></div>
+          <div class="tile rise"><span class="tile-name">Action bridge</span><p>The sponsor's tools run in the sponsor's own window. You check the counts there and sign.</p><button type="button" class="quiet" data-ask="File last month's claim with my sponsor.">File a claim</button></div>
+          <div class="tile rise"><span class="tile-name">REST API</span><p>Check whole menus from your own software, with a free key made on the spot.</p><a href="http://[::1]:8085/#api">Get a rulebook key</a></div>
+        </div>
+        <p id="model-results" class="statement statement-wide model-results" hidden></p>
+        <div class="faq also" id="questions">
+          <h2 id="questions-heading" class="rise">Good questions</h2>
+          <div>
+            <details class="q"><summary>What is the food program?</summary><div>The Child and Adult Care Food Program is federal money that pays child care homes for meals that follow a meal pattern. A sponsor, usually a nonprofit, takes each home's claim every month and passes the payment on.</div></details>
+            <details class="q"><summary>Can the AI get a payment wrong?</summary><div>The AI names foods and picks which tool to use. Code decides whether a meal counts and works out every amount. You can see the foods it read before you log anything.</div></details>
+            <details class="q"><summary>Can I ask in Spanish?</summary><div>Yes. Ask in Spanish and the answer comes back in Spanish, by the same rules and with the same amounts. The demo script knows everyday foods by the names different countries use, so <span lang="es">ejotes</span>, <span lang="es">vainitas</span> and <span lang="es">judías verdes</span> are all green beans. With your own key, a model can work in any language it knows.</div></details>
+            <details class="q"><summary>Are the rules current?</summary><div>Yes. The meal pattern last changed on June 8, 2026, when <a href="https://www.federalregister.gov/documents/2026/05/08/2026-09212/expanding-fluid-milk-options-in-child-nutrition-programs">whole and 2 percent milk began to count from age two</a>. A model may have learned the older rule, so answers here come from a rulebook with a version, and the sponsor turns back a claim made under another one. It follows 7 CFR 226.20 and the USDA rates for July 2026 to June 2027. USDA's proposal of December 2026 is kept beside it as a second rulebook, marked as a proposal.</div></details>
+            <details class="q"><summary>Is the federal rule the whole answer?</summary><div>It is the minimum. This page checks the meal pattern in 7 CFR 226.20. A state may add requirements under 7 CFR 226.25(b), and a sponsor's agreement can add more. So the assistant asks your sponsor's agent, and shows you where each sponsor rule comes from.</div></details>
+            <details class="q"><summary>Where does the food list come from?</summary><div>From USDA's <a href="https://fns-prod.azureedge.us/sites/default/files/resource-files/tn-cacfp-crediting-handbook.pdf">Crediting Handbook for the Child and Adult Care Food Program</a>, revised in March 2020. It covers common foods and dishes by their everyday names. For any other food, you say which part of the meal it is.</div></details>
+            <details class="q"><summary>Why three sites?</summary><div>In life, the home, the sponsor and the rulebook belong to different people. So each has its own site here, with its own data, rules and agent. One team built all three to show how they would meet.</div></details>
+            <details class="q"><summary>Is this real AI without a key?</summary><div>Without a key, a script in your browser stands in for the model and says so. It drives the same agents, tools, cards and windows. Add a key for a real model.</div></details>
+            <details class="q"><summary>What about portion sizes?</summary><div>Tally Plate checks that every part of the meal is there. Portions by age are in the USDA's meal pattern tables, so keep those at hand.</div></details>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot field-ink">
+      <div class="foot-mark" aria-hidden="true"><span>Milk</span><span>Meat</span><span>Grain</span><span>Veg</span><span>Fruit</span><span>Paid</span></div>
+      <div class="foot-cols">
+        <div><h3>The three sites</h3><ul><li><a href="#main">Tally Plate, for providers</a></li><li><a href="http://localhost:8084/">Wren Hill, a sponsor</a></li><li><a href="http://[::1]:8085/">Meal Pattern Desk, the rulebook</a></li><li><a href="judge.html">A five-minute route for judges</a></li></ul></div>
+        <div><h3>For agents</h3><ul><li><a href="agent-manifest.json">Manifest</a></li><li><a href="tally_plate.network.json">Agent network</a></li><li><a href=".well-known/agent-card.json">Agent card</a></li><li><a href=".well-known/ai-catalog.json">AI catalog</a></li></ul></div>
+        <div><h3>For developers</h3><ul><li><a href="http://[::1]:8085/#api">REST API and free key</a></li><li><a href="http://[::1]:8085/#agents">MCP server</a></li><li><a href="http://[::1]:8085/#status">Live status</a></li></ul></div>
+        <div><h3>Meal pattern</h3><p id="rule-source"></p></div>
+      </div>
+      <p class="foot-last">Set in Hanken Grotesk, by The Hanken Grotesk Project Authors, under the <a href="ui/hanken-grotesk-OFL.txt">SIL Open Font License</a>. Photos: <a href="https://commons.wikimedia.org/wiki/File:School_lunch_in_yl%C3%A4st%C3%B6_school.jpg">school lunch in Finland</a> by Jukajuha, <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>. <a href="https://commons.wikimedia.org/wiki/File:School_lunch_tray_MyPlate_20210810-FNS-UNC-0015.jpg">School lunch tray</a> by the U.S. Department of Agriculture, public domain. <a href="https://commons.wikimedia.org/wiki/File:Glass_of_Milk_(33657535532).jpg">Glass of milk</a> by NIAID, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>, recolored.</p>
+    </footer>
+
+    <aside id="tour" class="tour" aria-labelledby="tour-title" hidden>
+      <p id="tour-count" class="tour-count"></p>
+      <div role="status"><p id="tour-title"></p><p id="tour-text"></p></div>
+      <div class="row"><button type="button" id="tour-next"></button><button type="button" id="tour-pause" class="quiet" hidden>Pause</button><button type="button" id="tour-end" class="quiet">Close</button></div>
+    </aside>
+  </body>
+</html>

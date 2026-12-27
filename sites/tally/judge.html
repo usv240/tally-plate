@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="A five-minute route through Tally Plate for a judge: seven steps, each a link to the screen it happens on. No key and no account are needed.">
+    <meta name="theme-color" content="#e6dbc7">
+    <title>Tally Plate · A five-minute route for judges</title>
+    <link rel="icon" href="ui/favicon.svg" type="image/svg+xml">
+    <link rel="preload" href="ui/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+    <script src="ui/theme.js"></script>
+    <link rel="stylesheet" href="ui/ui.css">
+    <link rel="stylesheet" href="styles.css">
+    <script type="module" src="ui/ui.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to the page</a>
+    <header class="bar">
+      <a class="mark" href="./"><span class="tally-glyph" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Tally Plate</a>
+      <div class="sites" role="navigation" aria-label="View this demo as">
+        <span class="sites-label" aria-hidden="true">View as</span>
+        <a href="http://127.0.0.1:8083/">Provider</a>
+        <a href="http://localhost:8084/">Sponsor</a>
+        <a href="http://[::1]:8085/">Rulebook</a>
+      </div>
+      <button type="button" class="theme-switch">Dark mode</button>
+    </header>
+
+    <main id="main">
+      <section class="wrap route-page" aria-labelledby="route-heading">
+        <div class="section-head">
+          <h1 id="route-heading">Judge it in five minutes</h1>
+          <p class="lead">Seven steps, each a link to the screen it happens on. No key and no account are needed. A script in your browser stands in for the model and says so.</p>
+        </div>
+        <p class="row run-row"><a class="button" href="./#demo">Run the demo</a> <span>In a hurry? The page plays itself and stops where your yes is needed.</span></p>
+        <ol class="ledger route" id="route">
+          <li><a href="./#main"><b>Pay a lunch</b></a><span>Tap "Orange slices" on the first screen. The lunch goes from needing a fruit to paying $19.86 for six children. The page's own code decides, with no model.</span></li>
+          <li><a href="./#menu"><b>Test a menu against USDA's proposal</b></a><span>One sample week pays $141.18 today and $88.98 from October 2028. Press "Draft my comment" for a public comment made from that result. You would send it yourself.</span></li>
+          <li><a href="./#assistant"><b>Hear two agents disagree</b></a><span>Press "Argue both sides of a nugget lunch" and allow the card. The federal rules pay the lunch, the sponsor's rule does not, and the answer names the real manual that rule comes from. The list under the chat marks the agents that worked.</span></li>
+          <li><a href="./#assistant"><b>File the month's claim</b></a><span>Press "File last month's claim" and allow the card. The sponsor's own window opens. Type NC-0417 and any name. A reference number comes back to the chat.</span></li>
+          <li><a href="http://localhost:8084/#received"><b>Read the same claim as the sponsor</b></a><span>The reviewer's desk shows the claim you filed, its reference, and the four checks it passed before you could sign.</span></li>
+          <li><a href="./#assistant"><b>Try to cheat</b></a><span>Press "Try to cheat: 12 extra lunches". The sponsor compares the request with the sealed copy and refuses it. The refusal is kept on the sponsor's desk, where "Ask a person to look again" contests it.</span></li>
+          <li><a href="http://[::1]:8085/"><b>Ask the rulebook, as any agent can</b></a><span>Meal Pattern Desk is an MCP server with seven tools, and a REST API. Its page makes a free key in one click and runs a live request with it.</span></li>
+        </ol>
+        <div class="demo-note route-note"><strong>Demo</strong><p>The home, its children and both sponsors are fictional, and no step contacts a real person. The federal rules, the payment rates and USDA's proposal are real, each with its source. To hear a real model, add your own key under "Use your own AI model". It goes from your browser to the provider you pick.</p></div>
+      </section>
+    </main>
+
+    <footer class="foot field-ink">
+      <div class="foot-mark" aria-hidden="true"><span>Milk</span><span>Meat</span><span>Grain</span><span>Veg</span><span>Fruit</span><span>Paid</span></div>
+      <div class="foot-cols">
+        <div><h3>The three sites</h3><ul><li><a href="./">Tally Plate, for providers</a></li><li><a href="http://localhost:8084/">Wren Hill, a sponsor</a></li><li><a href="http://[::1]:8085/">Meal Pattern Desk, the rulebook</a></li></ul></div>
+        <div><h3>For agents</h3><ul><li><a href="agent-manifest.json">Manifest</a></li><li><a href="tally_plate.network.json">Agent network</a></li><li><a href=".well-known/agent-card.json">Agent card</a></li></ul></div>
+      </div>
+    </footer>
+  </body>
+</html>

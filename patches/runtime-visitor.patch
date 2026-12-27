@@ -1,0 +1,39 @@
+diff --git a/skills/agentify-website/runtime/action-transport.js b/skills/agentify-website/runtime/action-transport.js
+index 3eca409..441d51b 100644
+--- a/skills/agentify-website/runtime/action-transport.js
++++ b/skills/agentify-website/runtime/action-transport.js
+@@ -104,7 +104,7 @@ export class ActionBridgeClient {
+         peer.postMessage({ protocol, type: "connect" }, origin, [channel.port2]);
+         this.handshakeCleanup(); this.rejectHandshake = null; resolve();
+       };
+-      const timer = setTimeout(() => { this.handshakeCleanup(); reject(new Error("Action bridge unavailable. Check framing policy, callerOrigins and login; no action was sent.")); }, popup ? 120000 : 10000);
++      const timer = setTimeout(() => { this.handshakeCleanup(); reject(new Error("Action bridge unavailable. Check framing policy, callerOrigins and login; no action was sent.")); }, popup ? 120000 : 30000);
+       window.addEventListener("message", receive);
+     });
+     // Attach rejection immediately even while waiting for the user's click.
+diff --git a/skills/agentify-website/runtime/byok.js b/skills/agentify-website/runtime/byok.js
+index 060a548..979e919 100644
+--- a/skills/agentify-website/runtime/byok.js
++++ b/skills/agentify-website/runtime/byok.js
+@@ -56,6 +56,8 @@ export function upsertByokProfile(profile, { select = true } = {}) {
+ 
+ export function deleteByokProfile(id) {
+   const store = loadByokStore();
++  const deleted = store.profiles.find((p) => p.id === id);
++  if (deleted?.key && loadTabByokSetup(null).key === deleted.key) clearTabByokSetup();
+   const profiles = store.profiles.filter((p) => p.id !== id);
+   const nextStore = {
+     version: VERSION,
+diff --git a/skills/agentify-website/runtime/ui.js b/skills/agentify-website/runtime/ui.js
+index 34c3c1d..cbfb781 100644
+--- a/skills/agentify-website/runtime/ui.js
++++ b/skills/agentify-website/runtime/ui.js
+@@ -975,7 +975,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
+     el.innerHTML = trustedHtml(
+       `<div class="ns-consent-title">🔗 Contact <b>${escapeHtml(info.peerLabel)}</b> on your behalf?</div>` +
+       `<div class="ns-consent-sub">${escapeHtml(info.peerOrigin)}${tokens ? " · est. " + escapeHtml(tokens) + escapeHtml(cost) : ""}</div>` +
+-      (info.requestText ? `<div class="ns-consent-req">“${escapeHtml(info.requestText.slice(0, 140))}”</div>` : "") +
++      (info.requestText ? `<div class="ns-consent-req">“${escapeHtml(info.requestText)}”</div>` : "") +
+       `<div class="ns-consent-actions">` +
+         `<button data-d="allow">Allow</button>` +
+         `<button data-d="always">Always allow</button>` +

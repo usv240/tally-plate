@@ -1,0 +1,84 @@
+{
+  "brand": "Green Gate Food Program Assistant",
+  "networks": [
+    {
+      "name": "sponsor_desk",
+      "front_man": "sponsor_assistant",
+      "hocon": "./sponsor_desk.network.json",
+      "description": "Ask Green Gate Food Program, a food program sponsor for home child care, about claim deadlines and payment rates, and whether it would pay for a meal.",
+      "tags": [
+        "agentified-website",
+        "child-care",
+        "food-program"
+      ],
+      "sample_queries": [
+        "Which month's claim can I file today, and when is it due?",
+        "What do you pay per child for lunch at tier 1 and tier 2?",
+        "Would you pay for a lunch of milk, brown rice, green beans, orange slices and hot dogs?",
+        "Is the meal pattern you judge meals under the current federal one?",
+        "Can you tell me whether my November claim has been paid?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "browser://tally-demo/v1",
+    "mock": true,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "http://[::1]:8085"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls only Meal Pattern Desk's MCP server, the public rulebook, after the visitor agrees, plus page-local actions."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "sponsor_desk",
+    "front_man": "sponsor_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#0a4230",
+    "ground": "#dde3d3",
+    "mark": [100, 58, 58, 58, 100]
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "sponsor_desk",
+        "front_man": "sponsor_assistant",
+        "aliases": [
+          "sponsor_desk",
+          "sponsor_assistant"
+        ],
+        "url": "sponsor_desk"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_claim_policy",
+      "precheck_meal",
+      "file_claim"
+    ]
+  }
+}

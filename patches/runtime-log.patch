@@ -1,0 +1,46 @@
+diff --git a/skills/agentify-website/runtime/ui.js b/skills/agentify-website/runtime/ui.js
+index 34c3c1d..499679d 100644
+--- a/skills/agentify-website/runtime/ui.js
++++ b/skills/agentify-website/runtime/ui.js
+@@ -896,6 +896,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
+           break;
+         case "mcp_call": setActive(ev.peerOrigin, `Asking ${labelOf(ev.peerOrigin)}…`); break;
+         case "rest_call": statusText.textContent = `Checking ${labelOf(ev.origin)} systems…`; break;
++        case "tool":
+         case "tool_call": statusText.textContent = `Running ${ev.tool}…`; break;
+         case "model_call": if (nodeMeta.has(ev.origin)) setActive(ev.origin, ev.origin === localHost ? "Thinking…" : undefined); break;
+         default: break;
+@@ -1056,6 +1057,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
+         ? `→ Asked: “${(ev.requestPayload?.user_message?.text || "").slice(0, 120)}”`
+         : `← Replied: ${(ev.responsePreview || "").slice(0, 140)}`;
+       case "mcp_call": return ev.phase === "end" ? `MCP ${ev.method}` : null;
++      case "tool":
+       case "tool_call": return ev.phase === "end" ? `Ran tool: ${ev.tool}` : null;
+       case "rest_call": return ev.phase === "end" ? `Backend call: ${ev.url}` : null;
+       case "model_call": return ev.phase === "end" ? `LLM call (${ev.model || "?"})${ev.mock ? " [mock]" : ""}` : null;
+@@ -1814,7 +1816,7 @@ function renderNodes(el, net, activeAgents, activeOrigins = new Set()) {
+ }
+ 
+ function rowLabel(ev) {
+-  const tag = ev.kind === "model_call" && ev.mock ? "MOCK" : KIND_TAG[ev.kind] || ev.kind.toUpperCase();
++  const tag = ev.kind === "model_call" && ev.mock ? "MOCK" : KIND_TAG[ev.kind] || ev.kind.replaceAll("_", " ").toUpperCase();
+   let detail = "";
+   switch (ev.kind) {
+     case "run": detail = escapeHtml(ev.input || ""); break;
+@@ -1825,6 +1827,7 @@ function rowLabel(ev) {
+       detail = `${escapeHtml(ev.model || "")}${flag} <span class="ns-meta">${via} · key: ${escapeHtml(ev.keySource || "")}</span>`;
+       break;
+     }
++    case "tool":
+     case "tool_call": detail = `${escapeHtml(ev.tool || "")} <span class="ns-meta">(${escapeHtml(ev.toolKind || "")})</span>`; break;
+     case "rest_call": detail = `${escapeHtml(ev.method || "GET")} ${escapeHtml(ev.url || "")}`; break;
+     case "remote_fetch": detail = `${escapeHtml(ev.brand || ev.network || ev.peerOrigin || "")} <span class="ns-meta">${escapeHtml(ev.peerOrigin || ev.url || "")}</span>`; break;
+@@ -1832,7 +1835,7 @@ function rowLabel(ev) {
+     case "mcp_call": detail = `${escapeHtml(ev.method || "")} <span class="ns-meta">@ ${escapeHtml(ev.peerOrigin || "")}</span>`; break;
+     case "tool_result": detail = `${escapeHtml(ev.tool || "")} <span class="ns-meta">${escapeHtml((ev.preview || "").slice(0, 80))}</span>`; break;
+     case "presentation_proposal": detail = `${escapeHtml(ev.agent || "")} <span class="ns-meta">${Number(ev.presentation?.components?.length) || 0} components</span>`; break;
+-    default: detail = "";
++    default: detail = escapeHtml(ev.agent || ev.peerLabel || "");
+   }
+   return `<span class="ns-tag">${escapeHtml(tag)}</span>${detail}`;
+ }

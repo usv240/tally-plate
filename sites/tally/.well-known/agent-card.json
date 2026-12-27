@@ -1,0 +1,86 @@
+{
+  "name": "Tally Plate",
+  "description": "Tells a home child care provider, before a meal is served, whether the federal food program will pay for it and which food completes it. Works out the month's claim and files it with the sponsor after the provider signs.",
+  "version": "1.0.0",
+  "provider": {
+    "organization": "Tally Plate",
+    "url": "http://127.0.0.1:8083/"
+  },
+  "documentationUrl": "http://127.0.0.1:8083/#how",
+  "iconUrl": "http://127.0.0.1:8083/ui/favicon.svg",
+  "supportedInterfaces": [
+    {
+      "url": "http://127.0.0.1:8083/tally_plate",
+      "protocolBinding": "nsdeploy-link/v1",
+      "protocolVersion": "1"
+    }
+  ],
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false,
+    "extensions": [
+      {
+        "uri": "https://github.com/cognizant-ai-labs/agentic-web",
+        "description": "Loaded and run by the caller's own page with the open agentic web runtime, after the visitor agrees.",
+        "required": false
+      }
+    ]
+  },
+  "defaultInputModes": [
+    "text/plain"
+  ],
+  "defaultOutputModes": [
+    "text/plain"
+  ],
+  "skills": [
+    {
+      "id": "check-plate",
+      "name": "Check a plate",
+      "description": "Reads the foods of a breakfast, lunch, supper or snack, says whether the program will pay for it, and names the food that completes it. The verdict comes from plain code.",
+      "tags": [
+        "meal-pattern",
+        "cacfp"
+      ],
+      "examples": [
+        "Lunch today is milk, chicken, brown rice and green beans. Will it be paid?"
+      ]
+    },
+    {
+      "id": "argue-both-sides",
+      "name": "Argue both sides",
+      "description": "One agent argues for the plate under the federal rules, a second asks the sponsor's own agent, and a conclusion says what to serve.",
+      "tags": [
+        "debate",
+        "cross-site"
+      ],
+      "examples": [
+        "Argue both sides: lunch of milk, chicken nuggets, brown rice, green beans and orange slices."
+      ]
+    },
+    {
+      "id": "month-claim",
+      "name": "Work out and file the month's claim",
+      "description": "Adds up the month from the meal log and asks the sponsor's agent to take the claim. The provider checks it and signs in the sponsor's own window.",
+      "tags": [
+        "claims",
+        "human-approval"
+      ],
+      "examples": [
+        "What is this month's claim so far, and how much did I lose on meals that did not count?",
+        "File last month's claim with my sponsor."
+      ]
+    },
+    {
+      "id": "coming-rules",
+      "name": "Look ahead to proposed rules",
+      "description": "Judges the same meals by USDA's proposal of December 2026 and shows what each stage would change.",
+      "tags": [
+        "rules",
+        "planning"
+      ],
+      "examples": [
+        "What would USDA's proposed rule change for my meals?"
+      ]
+    }
+  ]
+}

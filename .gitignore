@@ -1,0 +1,20 @@
+# Secrets and generated packages
+.secrets/
+key-secret.json
+dist/
+node_modules/
+
+# Pictures and logs from checks on this machine
+.taste-skill/
+.vscode/
+*.log
+
+# Working notes, kept off the public repository
+Ideas.md
+Links.md
+PLAN.md
+Rules.md
+serial-winners.md
+winner-pattern.md
+research/
+submission/

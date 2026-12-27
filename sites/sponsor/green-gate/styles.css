@@ -1,0 +1,172 @@
+/* Green Gate Food Program's own parts, and its claim window. The shared look is in ui/ui.css. */
+
+.sponsor-hero { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); row-gap: clamp(32px, 5vw, 72px); align-items: end; }
+main > section.sponsor-hero:first-child { padding-top: clamp(40px, 7vh, 88px); }
+.sponsor-hero > div:first-child { grid-column: 1 / span 6; }
+.sponsor-hero .lead { margin-top: 32px; max-width: 34ch; }
+.sponsor-hero .demo-note { grid-column: 1 / -1; }
+
+/* The sponsor's mark, large: five strokes, each a stop on the road a claim takes, on the ground they
+   stand on. Each stroke leads to its part of the page. The strokes lean by 7 degrees, so the row ends
+   short of the ground by the lean of its last stroke, whose share of the height is --last. */
+.hill { grid-column: 7 / -1; display: grid; gap: clamp(8px, 0.9vw, 14px); }
+.hill-strokes { --tall: clamp(260px, 46vh, 430px); display: flex; align-items: flex-end; gap: clamp(8px, 0.9vw, 14px); height: var(--tall); transform: skewX(-7deg); transform-origin: bottom; margin-right: calc(var(--tall) * var(--last, 0.38) * 0.1228); }
+.hill-strokes a { flex: 1; min-width: 0; height: 38%; display: grid; place-items: end center; padding: 0 4px 16px; background: var(--ink); color: var(--bg); font-size: var(--step-body); font-weight: 600; letter-spacing: -0.015em; text-decoration: none; transition: background-color 160ms ease; animation: raise 620ms var(--ease-out) both; }
+.hill-strokes a:nth-child(2), .hill-strokes a:nth-child(4) { height: 70%; animation-delay: 70ms; }
+.hill-strokes a:nth-child(3) { height: 100%; animation-delay: 140ms; }
+.hill-strokes a:nth-child(4) { animation-delay: 210ms; }
+.hill-strokes a:nth-child(5) { animation-delay: 280ms; }
+.hill-strokes span { transform: skewX(7deg); }
+.hill .statement { padding: clamp(20px, 2.4vw, 36px); background: var(--ink); color: var(--bg); max-width: none; min-height: 4.6em; }
+@keyframes raise { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
+@media (hover: hover) and (pointer: fine) { .hill-strokes a:hover { background: var(--ink-2); } }
+@media (prefers-reduced-motion: reduce) { .hill-strokes a { animation: none; } }
+@media (max-width: 900px) {
+  .sponsor-hero > div:first-child, .hill { grid-column: 1 / -1; }
+  .hill-strokes { --tall: 230px; }
+}
+
+/* The reviewer's desk: a claim's slip, and the four checks as a tally the signature goes through. */
+.claims { display: grid; gap: var(--gap); }
+.claim { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gap); }
+.slip { grid-column: span 7; display: flex; flex-direction: column; }
+.checked { grid-column: span 5; }
+.slip-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 32px; }
+.slip-head h3, .slip-head p, .slip-line { margin: 0; }
+.slip .slip-line { margin: 12px 0 28px; }
+.slip td, .slip th[scope="row"] { font-size: var(--step-body); }
+.slip :is(td, thead th:not(:first-child)) { text-align: right; }
+.slip :is(td, th):last-child { padding-right: 0; }
+.slip td:last-child { font-weight: 600; }
+.slip > .source { margin-top: auto; padding-top: 24px; }
+.checked .tally.said { height: 150px; margin-bottom: 24px; }
+.checked dl { display: grid; grid-template-columns: 4.6rem minmax(0, 1fr); gap: 10px 16px; margin: 0; font-size: var(--step-ui); }
+.checked dt { font-weight: 600; }
+.checked dd { margin: 0; }
+.received-actions { margin-top: 24px; gap: 12px 24px; }
+.received-actions .note { margin: 0; flex: 1 1 320px; }
+/* Requests the checks refused, each with its reason and the way to contest it. */
+.turned-away { margin-top: clamp(40px, 5vw, 72px); }
+.turned-away > h3 { margin-bottom: 12px; }
+.turned-away > p { margin: 0 0 20px; max-width: 72ch; }
+.turned-away li button { margin-top: 14px; }
+.turned-away li .asked { margin-top: 10px; font-weight: 600; }
+@media (max-width: 900px) { .slip, .checked { grid-column: 1 / -1; } }
+
+/* Change one number: the request as a sentence to edit, beside the two copies it has to match. */
+.fill-in { max-width: 36ch; margin: 0 0 24px; font-size: var(--step-lead); line-height: 2.1; letter-spacing: -0.015em; }
+#two-copies .fill-in :is(input, select) { display: inline-block; width: 5.2ch; min-height: 44px; padding: 4px 8px; background: var(--bg); color: var(--ink); border: 0; text-align: center; font-weight: 600; font-size: inherit; line-height: 1.2; appearance: textfield; }
+#two-copies .fill-in select { width: auto; appearance: none; text-align: left; padding-inline: 12px 36px; }
+.fill-in .pick { display: inline-block; }
+.fill-in .pick::after { right: 12px; }
+#two-copies .fill-in #copy-amount { width: 7.4ch; }
+.fill-in input::-webkit-inner-spin-button, .fill-in input::-webkit-outer-spin-button { appearance: none; margin: 0; }
+.dollars { white-space: nowrap; }
+#two-copies .prompts button { background: var(--ink-2); color: var(--bg); }
+.copies-side { padding-inline: clamp(12px, 2.4vw, 32px); }
+.copies { --lean: 5deg; position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: clamp(10px, 1.2vw, 18px); transform: skewX(calc(-1 * var(--lean))); }
+.slab { background: var(--bg); color: var(--ink); padding: 24px clamp(18px, 2.4vw, 36px) 28px; }
+.copy { transform: skewX(var(--lean)); }
+.copy caption { text-align: left; font-size: var(--step-lead); font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; padding-bottom: 122px; }
+.copy caption span { display: block; margin-top: 6px; font-size: var(--step-ui); font-weight: 400; letter-spacing: 0; }
+.copy tr { border: 0; }
+.copy :is(th, td) { padding: 7px 8px; font-size: var(--step-ui); }
+.copy th { font-weight: 400; }
+.copy td { text-align: right; font-weight: 600; }
+.copy tr.differs { background: var(--ink); color: var(--bg); }
+.copies .strike { left: -3%; right: -3%; top: 114px; height: 54px; transform: skewX(var(--lean)) rotate(-4deg); background: var(--ink-2); outline: 8px solid var(--ink); }
+.copies .strike::before { background: var(--bg); transition-duration: 420ms; }
+.copies .strike-name { color: var(--bg); font-size: var(--step-body); transition-delay: 120ms; }
+.copies .strike.on .strike-name { color: var(--ink); }
+#copy-verdict { margin: 28px 0 0; min-height: 5.4em; max-width: 46ch; font-size: var(--step-lead); line-height: 1.3; letter-spacing: -0.015em; font-weight: 500; }
+@media (max-width: 640px) { .fill-in { line-height: 2.55; } .copies { --lean: 2deg; margin-inline: 4px; } .copies-side { padding: 0; } .slab { padding-inline: 12px; } .copy :is(th, td) { padding: 6px 3px; font-size: var(--step-small); } }
+
+.art-blank { padding: 12px 16px; background: var(--field); border-bottom: 2px solid var(--ink); }
+.rule-list { margin-top: 32px; }
+.big td { font-size: var(--step-lead); letter-spacing: -0.02em; }
+.big th[scope="row"] { font-size: var(--step-name); }
+
+/* One lunch, two answers. The rule stands above the example and beside the answers. With a photograph,
+   both stand beside that, and the answers go below. */
+.house, .house-example, .answers, .rule-photo { grid-column: 1 / -1; }
+.house { display: grid; gap: 28px; align-content: start; }
+.house .statement { max-width: 25ch; }
+.house .statement + p { margin-top: 14px; }
+.house-example h3 { margin-bottom: 12px; }
+.house-example .prompts { margin-top: 16px; }
+.rule-photo { margin: 0; }
+.rule-photo img { display: block; width: 100%; height: auto; }
+.rule-photo figcaption { margin-top: 12px; }
+.house-example, .rule-photo ~ .answers { margin-top: clamp(16px, 2vw, 32px); }
+@media (min-width: 901px) {
+  .house, .house-example { grid-column: 1 / span 4; }
+  .house-example { grid-row: 2; align-self: end; }
+  .answers { grid-area: 1 / 5 / span 2 / -1; }
+  .rule-photo { grid-area: 1 / 1 / span 2 / span 7; }
+  .rule-photo ~ :is(.house, .house-example) { grid-column: 8 / -1; }
+  .rule-photo ~ .answers { grid-area: 3 / 1 / auto / -1; }
+}
+.answers { display: grid; gap: var(--gap); grid-template-columns: 1fr 1fr; }
+.answers article { display: flex; flex-direction: column; }
+.answers h3 { margin-bottom: 28px; }
+.answers article > p { margin: 0; min-height: 2.6em; font-size: var(--step-lead); line-height: 1.25; letter-spacing: -0.015em; font-weight: 500; }
+@media (max-width: 640px) { .answers { grid-template-columns: minmax(0, 1fr); } .answers .tally.said { height: 170px; } }
+
+.needs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px clamp(24px, 4vw, 64px); }
+.needs h3 { margin-bottom: 10px; }
+.needs p { max-width: 40ch; }
+@media (max-width: 900px) { .needs { grid-template-columns: minmax(0, 1fr); gap: 8px; } }
+.built { margin-top: clamp(40px, 5vw, 72px); }
+.built h3 { margin-bottom: 16px; }
+.built .stack-strip { max-width: none; }
+
+/* The claim window (bridge/claim-window.js): the provider signs here, in 700 by 650 pixels. */
+.window-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 24px; padding: 14px 24px; background: var(--ink); color: var(--bg); }
+.window-bar .brand { display: flex; align-items: center; gap: 12px; font-weight: 600; font-size: 1.125rem; letter-spacing: -0.02em; }
+.window-bar p { margin: 0; font-size: 0.9375rem; }
+.claim-window { display: grid; gap: 12px; max-width: 760px; margin-inline: auto; padding: 24px; }
+.window-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 24px; }
+.window-head h1, .window-amount { margin: 0; font-size: 2rem; font-weight: 600; line-height: 1; letter-spacing: -0.035em; }
+.window-head h1:focus, .confirmation:focus { outline: none; }
+.asked { flex-basis: 100%; max-width: none; margin: 4px 0 10px; line-height: 1.4; overflow-wrap: anywhere; }
+.window-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.claim-window .panel { padding: 20px; }
+.window-slip { display: flex; flex-direction: column; justify-content: space-between; gap: 22px; }
+.window-slip caption { padding-bottom: 14px; text-align: left; font-weight: 600; }
+.window-slip :is(th, td) { padding: 10px 0; }
+.window-slip td { text-align: right; }
+.window-slip td:last-child { font-weight: 600; }
+.window-slip tfoot :is(th, td) { padding-top: 14px; font-size: 1.25rem; letter-spacing: -0.02em; }
+.window-slip .tally.said { height: 116px; margin: 0 9px; gap: 6px; }
+.window-slip .stroke-name { font-size: 0.8125rem; padding: 0; }
+.claim-window legend { margin-bottom: 14px; }
+.claim-window form .field { margin: 0 0 14px; }
+.claim-window form .source { margin: 9px 0 0; }
+.claim-window .actions { margin-top: 20px; }
+.window-checks dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 32px; margin: 0 0 16px; font-size: 0.9375rem; line-height: 1.4; }
+.window-checks dt { font-weight: 600; }
+.window-checks dd { margin: 2px 0 0; }
+.window-checks #write-rulebook { max-width: none; margin: 0; color: inherit; }
+.confirmation { background: var(--ink); color: var(--bg); }
+.confirmation h2 { margin-bottom: 14px; font-size: 1.75rem; }
+.confirmation .reference { font-size: 1.5rem; font-weight: 600; letter-spacing: -0.02em; }
+@media (max-width: 599px) {
+  .window-row, .window-checks dl { grid-template-columns: minmax(0, 1fr); }
+  .window-head h1, .window-amount { font-size: 1.75rem; }
+}
+.field:not(section) { background: none; margin: 16px 0; }
+.field label { display: block; margin-bottom: 6px; }
+.field-error { margin: 6px 0 0; font-weight: 600; }
+.field-error::before { content: "Check this: "; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+button.secondary { background: var(--surface-2); color: var(--ink); }
+
+/* This sponsor's own colours and mark, made by the sponsor kit. */
+:root { --bg: #dde3d3; --surface: #d2d9c6; --surface-2: #c5cdb8; --ink: #0a4230; --muted: #345e4d; --ink-2: #345e4d; --ink-3: #a5bab0; --on-ink-3: #0a4230; --accent: #0a4230; --accent-ink: #dde3d3; --field: #ebf0e3; }
+:root[data-theme="dark"] { --bg: #073022; --surface: #0e3f2f; --surface-2: #184d3a; --ink: #dde3d3; --muted: #c7ccc9; --ink-2: #bfc8af; --ink-3: #91aea1; --on-ink-3: #073022; --accent: #dde3d3; --accent-ink: #0a4230; --field: #062319; }
+.hill-glyph i:nth-child(1), .hill-strokes a:nth-child(1) { height: 100%; }
+.hill-glyph i:nth-child(2), .hill-strokes a:nth-child(2) { height: 58%; }
+.hill-glyph i:nth-child(3), .hill-strokes a:nth-child(3) { height: 58%; }
+.hill-glyph i:nth-child(4), .hill-strokes a:nth-child(4) { height: 58%; }
+.hill-glyph i:nth-child(5), .hill-strokes a:nth-child(5) { height: 100%; }
+.hill-strokes { --last: 1; }

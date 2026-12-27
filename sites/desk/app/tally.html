@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The plate as a tally</title>
+<!--
+  Meal Pattern Desk's view for AI apps (MCP Apps, protocol 2026-01-26). An app that supports it
+  shows this page in its chat when check_components or check_menu is called, and sends it the
+  tool's answer. It loads nothing and connects to nothing. A tap on a food asks the app to call
+  the same tool again, so the rulebook's code decides every verdict drawn here.
+-->
+<style>
+  :root { color-scheme: light; --bg: #e6dbc7; --rest: #d2c4a9; --ink: #062b8a; }
+  :root[data-theme="dark"] { color-scheme: dark; --bg: #061f66; --rest: #123797; --ink: #e6dbc7; }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); }
+  body { margin: 0; padding: 22px; color: var(--ink); font: 400 16px/1.4 var(--font-sans, "Segoe UI", system-ui, sans-serif); font-variant-numeric: tabular-nums; }
+  main { display: grid; gap: 18px; max-width: 760px; }
+  p, ul { margin: 0; padding: 0; list-style: none; }
+  #say { font-size: 24px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.15; text-wrap: balance; }
+  #fix:empty, #foods:empty, #add:empty, #more:empty, #tally:empty { display: none; }
+
+  /* One stroke for each part of the meal. The last one strikes through when it will be paid. */
+  .plate { position: relative; display: flex; gap: 10px; height: 168px; margin: 6px 18px 4px; transform: skewX(-7deg); }
+  .stroke { flex: 1 1 0; min-width: 0; position: relative; background: var(--rest); }
+  .stroke::before, .strike::before, .bar::before { content: ""; position: absolute; inset: 0; background: var(--ink); clip-path: inset(100% 0 0 0); transition: clip-path 420ms cubic-bezier(0.23, 1, 0.32, 1); }
+  .on::before { clip-path: inset(0); }
+  .stroke span { position: absolute; left: 0; right: 0; bottom: 12px; transform: skewX(7deg); padding: 0 2px; text-align: center; font-weight: 600; font-size: 15px; line-height: 1.1; transition: color 160ms ease 120ms; }
+  .stroke.on span, .strike.on span { color: var(--bg); }
+  .strike { position: absolute; left: -4%; right: -4%; top: 30%; height: 34px; display: grid; place-items: center; background: var(--rest); outline: 6px solid var(--bg); transform: skewX(7deg) rotate(-7deg); font-weight: 600; }
+  .strike:not(.on)::before { clip-path: inset(0 100% 0 0); }
+  .strike span { position: relative; }
+
+  /* A menu is counted the same way: a stroke for each meal, in fives. */
+  .menu { display: flex; flex-wrap: wrap; gap: 14px 26px; margin: 4px 12px; }
+  .gate { position: relative; display: flex; gap: 9px; width: 74px; height: 92px; transform: skewX(-7deg); }
+  .bar { flex: 1 1 0; position: relative; background: var(--rest); }
+  .bar:nth-child(5) { position: absolute; left: -9%; right: -9%; top: 40%; height: 14px; transform: skewX(7deg) rotate(-19deg); background: none; }
+  .bar:nth-child(5):not(.on)::before { clip-path: inset(0 100% 0 0); }
+
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .row b { font-weight: 600; margin-right: 4px; }
+  .food { min-height: 44px; padding: 8px 14px; border: 0; border-radius: 0; background: var(--rest); color: var(--ink); font: inherit; }
+  span.food { display: inline-flex; align-items: center; }
+  button.food { cursor: pointer; transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1); }
+  button.food:active { transform: scale(0.97); }
+  button.food:disabled { opacity: 0.55; cursor: progress; }
+  #add button.food { background: var(--ink); color: var(--bg); font-weight: 600; }
+  :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  #more { display: grid; gap: 6px; }
+  #more li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 16px; padding: 12px 16px; background: var(--rest); }
+  #more b { font-weight: 600; }
+  #more span { grid-column: 1 / -1; }
+  #rule { font-size: 14px; }
+  @media (max-width: 420px) { .plate { gap: 6px; height: 140px; margin-inline: 14px; } .stroke span { font-size: 13px; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before { transition-duration: 1ms !important; } }
+</style>
+</head>
+<body>
+<main aria-live="polite">
+  <p id="say">Reading the plate</p>
+  <div id="tally" aria-hidden="true"></div>
+  <p id="fix"></p>
+  <div id="foods" class="row"></div>
+  <div id="add" class="row"></div>
+  <ul id="more"></ul>
+  <p id="rule"></p>
+</main>
+<script>
+"use strict";
+const find = (id) => document.getElementById(id);
+const make = (tag, text, name) => {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (name) node.className = name;
+  return node;
+};
+const money = (amount) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(amount);
+const day = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+const list = (names) => (names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0] ?? "nothing");
+const TRY = { milk: ["milk"], meat_alt: ["chicken", "cheese"], grain: ["brown rice", "whole wheat bread"], vegetable: ["green beans", "carrot sticks"], fruit: ["orange slices", "banana"] };
+
+// Talking to the app: JSON-RPC over postMessage. -----------------------------------------------
+const waiting = new Map();
+let next = 1;
+let app = {};
+let asked = {};
+const post = (message) => parent.postMessage({ jsonrpc: "2.0", ...message }, "*");
+const ask = (method, params, limit = 10000) => new Promise((resolve, reject) => {
+  const id = next++;
+  waiting.set(id, { resolve, reject });
+  setTimeout(() => waiting.delete(id) && reject(new Error("no answer")), limit);
+  post({ id, method, params });
+});
+const heard = {
+  "ui/notifications/tool-input": ({ arguments: values }) => { asked = values ?? {}; },
+  "ui/notifications/tool-result": (result) => draw(result),
+  "ui/notifications/tool-cancelled": () => { find("say").textContent = "The check was stopped"; },
+  "ui/notifications/host-context-changed": (context) => dress(context),
+};
+addEventListener("message", ({ source, data }) => {
+  if (source !== parent || data?.jsonrpc !== "2.0") return;
+  if (data.method) {
+    heard[data.method]?.(data.params ?? {});
+    // The app may ask whether this view is alive, or say it is about to close it.
+    if (data.id !== undefined) post({ id: data.id, result: {} });
+    return;
+  }
+  const call = waiting.get(data.id);
+  if (!waiting.delete(data.id)) return;
+  if (data.error) call.reject(new Error(data.error.message));
+  else call.resolve(data.result);
+});
+
+/** Take the app's light or dark theme and its typeface. The colours stay the rulebook's own. */
+function dress({ theme, styles } = {}) {
+  if (theme) document.documentElement.dataset.theme = theme;
+  const face = styles?.variables?.["--font-sans"];
+  if (face) document.documentElement.style.setProperty("--font-sans", face);
+}
+
+// Drawing. Every word goes in as text, so a food's name cannot bring markup with it. -----------
+function draw(result) {
+  let answer = result?.structuredContent;
+  if (!answer) try { answer = JSON.parse(result.content[0].text); } catch { /* A refusal is plain words. */ }
+  if (result?.isError || !answer) {
+    find("say").textContent = result?.content?.[0]?.text ?? "The rulebook sent no answer";
+    return;
+  }
+  if (answer.summary) drawMenu(answer);
+  else drawPlate(answer);
+  const { version, status } = answer.rule;
+  find("rule").textContent = `${status === "in_force" ? `Meal pattern ${version}` : "Judged by USDA's proposal, which is not law"}. Meal Pattern Desk is a demo, separate from the USDA.`;
+}
+
+function drawPlate({ mealType, reimbursable, parts, smallestFix, judgedAs, missing }) {
+  find("say").textContent = reimbursable ? `This ${mealType} will be paid` : `Not yet: this ${mealType} is short`;
+  const box = find("tally");
+  if (box.dataset.meal !== mealType) {
+    box.dataset.meal = mealType;
+    box.className = "plate";
+    const strike = make("div", undefined, "strike");
+    strike.append(make("span"));
+    box.replaceChildren(...parts.map(({ name }) => {
+      const stroke = make("div", undefined, "stroke");
+      stroke.append(make("span", name));
+      return stroke;
+    }), strike);
+    // Let the empty strokes be painted once, so the first fill is seen.
+    void box.offsetHeight;
+  }
+  parts.forEach(({ filled }, at) => box.children[at].classList.toggle("on", filled));
+  box.lastElementChild.classList.toggle("on", reimbursable);
+  box.lastElementChild.firstElementChild.textContent = reimbursable ? "Paid" : "Not yet";
+  find("fix").textContent = smallestFix;
+  const live = Boolean(app.hostCapabilities?.serverTools);
+  const chip = (food, words, change) => {
+    const node = make(live ? "button" : "span", words, "food");
+    if (live) {
+      node.type = "button";
+      node.addEventListener("click", change);
+    }
+    return node;
+  };
+  find("foods").replaceChildren(make("b", live ? "On the plate, tap to take off" : "On the plate"), ...judgedAs.map((food, at) => {
+    const node = chip(food, food.name, () => again(mealType, judgedAs.filter((_, i) => i !== at)));
+    if (live) node.setAttribute("aria-label", `Take off ${food.name}`);
+    return node;
+  }));
+  const ideas = live ? missing.flatMap((part) => TRY[part] ?? []).slice(0, 4) : [];
+  find("add").replaceChildren(...ideas.map((name) => chip(name, `Add ${name}`, () => again(mealType, [...judgedAs, { name }]))));
+}
+
+function drawMenu({ summary, toFix }) {
+  const { meals, reimbursable, wouldBePaid, atStake } = summary;
+  find("say").textContent = `${reimbursable} of ${meals} meals count, and pay ${money(wouldBePaid)}`;
+  const box = find("tally");
+  box.className = "menu";
+  box.replaceChildren(...Array.from({ length: Math.ceil(meals / 5) }, (_, gate) => {
+    const node = make("div", undefined, "gate");
+    node.append(...Array.from({ length: Math.min(5, meals - gate * 5) }, () => make("i", undefined, "bar")));
+    return node;
+  }));
+  void box.offsetHeight;
+  [...box.querySelectorAll(".bar")].forEach((bar, at) => bar.classList.toggle("on", at < reimbursable));
+  find("fix").textContent = toFix.length ? `Fix ${toFix.length === 1 ? "one meal" : `${toFix.length} meals`} to earn ${money(atStake)} more.` : "Every meal on it counts.";
+  find("more").replaceChildren(...toFix.slice(0, 8).map(({ date, mealType, smallestFix, couldAdd }) => {
+    const line = make("li");
+    line.append(make("b", `${date ? `${day(date)}, ` : ""}${mealType}`), make("b", `+${money(couldAdd)}`), make("span", smallestFix));
+    return line;
+  }));
+}
+
+/** The visitor changed the plate: have the rulebook judge it again, and tell the chat. */
+async function again(mealType, foods) {
+  if (!foods.length) return;
+  const buttons = [...document.querySelectorAll("button")];
+  for (const button of buttons) button.disabled = true;
+  try {
+    const items = foods.map(({ name, component }) => (component ? { name, component } : { name }));
+    const result = await ask("tools/call", { name: "check_components", arguments: { ...asked, mealType, items } });
+    draw(result);
+    const { reimbursable, smallestFix } = result.structuredContent ?? {};
+    const text = `In the tally view, the person changed the plate to a ${mealType} of ${list(foods.map((food) => food.name))}. ${reimbursable ? "It would be paid." : `It would not be paid yet. ${smallestFix ?? ""}`}`;
+    ask("ui/update-model-context", { content: [{ type: "text", text }] }).catch(() => {});
+  } catch {
+    find("fix").textContent = "The rulebook did not answer. Tap again to retry.";
+    for (const button of buttons) button.disabled = false;
+  }
+}
+
+// Say hello, then keep the app told how tall this view is. -------------------------------------
+ask("ui/initialize", { protocolVersion: "2026-01-26", appInfo: { name: "meal-pattern-desk-tally", version: "1.0.0" }, appCapabilities: { availableDisplayModes: ["inline"] } }).then((hello) => {
+  app = hello ?? {};
+  dress(app.hostContext);
+  post({ method: "ui/notifications/initialized", params: {} });
+  new ResizeObserver(() => {
+    const { width, height } = document.body.getBoundingClientRect();
+    post({ method: "ui/notifications/size-changed", params: { width: Math.ceil(width), height: Math.ceil(height) } });
+  }).observe(document.body);
+}, () => { find("say").textContent = "Open this from an AI app that supports MCP Apps"; });
+</script>
+</body>
+</html>

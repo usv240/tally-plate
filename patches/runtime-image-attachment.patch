@@ -1,0 +1,329 @@
+diff --git a/skills/agentify-website/runtime/attachments.js b/skills/agentify-website/runtime/attachments.js
+new file mode 100644
+index 0000000..91e7fcc
+--- /dev/null
++++ b/skills/agentify-website/runtime/attachments.js
+@@ -0,0 +1,98 @@
++// Photos attached to a chat message. Not part of the reference runtime: this file and the
++// few lines that use it in engine.js, runner.js and ui.js are this site's patch, kept as
++// patches/runtime-image-attachment.patch.
++//
++// Where a photo goes: into the visitor's own message to this site's front agent, and so to
++// the model provider the visitor chose, with the visitor's key. Nowhere else. It is not
++// kept in the conversation history, so it is sent once. No other agent gets it, and a
++// partner site gets only the words of the request an agent writes.
++//
++// A site turns this on in agent-manifest.json:
++//   "attachments": { "images": true, "prompt": "Here is a photo of the plate." }
++export class Attachments {
++  static MAX_IMAGES = 1;
++  /** The longest side of the photo that is sent, in pixels. */
++  static MAX_EDGE = 1024;
++  static QUALITY = 0.82;
++  /** The longest data URL accepted, about 1.1 MB of image. */
++  static MAX_CHARS = 1500000;
++  static DATA_URL = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/;
++  static DEFAULT_PROMPT = "Here is a photo.";
++
++  /** True when the site's manifest turns photos on. */
++  static enabled(manifest) {
++    return manifest?.attachments?.images === true;
++  }
++
++  /** The words sent with a photo when the visitor types none. */
++  static prompt(manifest) {
++    const text = manifest?.attachments?.prompt;
++    return typeof text === "string" && text.trim() ? text.trim().slice(0, 200) : Attachments.DEFAULT_PROMPT;
++  }
++
++  /**
++   * Check the photos given with a turn.
++   *
++   * :param images: Data URLs, or nothing.
++   * :return: The same data URLs as a new list. Empty when there are none.
++   * :raises Error: When there are too many, or one is not a JPEG, PNG or WebP data URL of a sane size.
++   */
++  static check(images) {
++    if (images === undefined || images === null) return [];
++    if (!Array.isArray(images)) throw new Error("Attached photos must be a list.");
++    if (images.length > Attachments.MAX_IMAGES) throw new Error(`Attach at most ${Attachments.MAX_IMAGES} photo per message.`);
++    for (const image of images) {
++      if (typeof image !== "string" || image.length > Attachments.MAX_CHARS || !Attachments.DATA_URL.test(image)) {
++        throw new Error("That photo could not be attached. Use a JPEG, PNG or WebP photo.");
++      }
++    }
++    return [...images];
++  }
++
++  /**
++   * The content of the visitor's message for the model: the words alone, or the words and
++   * each photo as an image part, in the form OpenAI-compatible providers accept.
++   *
++   * :param text: The visitor's words.
++   * :param images: Checked data URLs.
++   * :return: A string, or a list of content parts.
++   */
++  static content(text, images) {
++    if (!images || images.length === 0) return text;
++    return [{ type: "text", text }, ...images.map((url) => ({ type: "image_url", image_url: { url } }))];
++  }
++
++  /**
++   * What the conversation history keeps for a message that had photos: the words and a
++   * note, never the photo.
++   */
++  static historyText(text, images) {
++    if (!images || images.length === 0) return text;
++    return `${text}\n\n[The visitor attached a photo to this message. The photo itself is not kept.]`;
++  }
++
++  /**
++   * Turn a photo the visitor picked into a small JPEG data URL, in the browser. Drawing it
++   * again also drops what the camera wrote into the file, such as where it was taken.
++   *
++   * :param file: The File from a file input.
++   * :return: A JPEG data URL, at most MAX_EDGE pixels on its longest side.
++   * :raises Error: When the file is not an image the browser can read.
++   */
++  static async fromFile(file) {
++    if (!file || !/^image\//.test(file.type || "")) throw new Error("Choose a photo.");
++    let bitmap;
++    try {
++      bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
++    } catch {
++      throw new Error("This browser could not read that photo. Try a JPEG or PNG.");
++    }
++    const scale = Math.min(1, Attachments.MAX_EDGE / Math.max(bitmap.width, bitmap.height));
++    const canvas = document.createElement("canvas");
++    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
++    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
++    canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
++    bitmap.close?.();
++    return Attachments.check([canvas.toDataURL("image/jpeg", Attachments.QUALITY)])[0];
++  }
++}
+diff --git a/skills/agentify-website/runtime/engine.js b/skills/agentify-website/runtime/engine.js
+index cea087d..374da50 100644
+--- a/skills/agentify-website/runtime/engine.js
++++ b/skills/agentify-website/runtime/engine.js
+@@ -14,6 +14,7 @@ import { DeadlineClock, runAgent, toolFailure } from "./runner.js";
+ import { McpClient } from "./mcp.js";
+ import { fallbackModel, normalizeModelName } from "./model.js";
+ import { interactionMessage } from "./cruse.js";
++import { Attachments } from "./attachments.js";
+ import { createTurnEventStream } from "./execution-stream.js";
+ import { TurnControl } from "./turn-control.js";
+ import { ActionRegistry, actionBindings, cloneData } from "./actions.js";
+@@ -409,7 +410,7 @@ export class Engine {
+     return normalized;
+   }
+ 
+-  _makeCtx({ network, base, bundleUrl, integrity, manifest, llm, slyData, chain, composition, isTop, history, turnControl }) {
++  _makeCtx({ network, base, bundleUrl, integrity, manifest, llm, slyData, chain, composition, isTop, history, turnControl, images }) {
+     const self = this;
+     const ctx = {
+       network,
+@@ -426,6 +427,9 @@ export class Engine {
+       composition,
+       // Prior conversation turns ([{role,content}]), only for the top front-man.
+       history: history || [],
++      // Photos the visitor attached to this message. Only this site's own turn has them:
++      // a partner network's context is made without any (attachments.js).
++      images: isTop ? images || [] : [],
+       turnControl: turnControl || null,
+       defaultModel: fallbackModel(network.config.llm_config?.model_name),
+       isTop: !!isTop,
+@@ -588,8 +592,9 @@ export class Engine {
+     return stream;
+   }
+ 
+-  async runTurn(userText, { slyData, interaction, _streamToken, _turnControl } = {}) {
++  async runTurn(userText, { slyData, interaction, images, _streamToken, _turnControl } = {}) {
+     if (!this.top) await this.loadTop();
++    const turnImages = Attachments.enabled(this.top.manifest) ? Attachments.check(images) : [];
+     const runSpan = this.trace.start("run", { origin: hostOf(this.top.base), input: userText, streamToken: _streamToken });
+     _turnControl?.attach(this.trace, runSpan);
+     const composition = {
+@@ -616,6 +621,7 @@ export class Engine {
+         isTop: true,
+         history: this.history,
+         turnControl: _turnControl,
++        images: turnImages,
+         composition,
+       });
+       const message = interactionMessage(userText, interaction);
+@@ -628,7 +634,8 @@ export class Engine {
+       result.privateData = this.keepSlyData(upstream);
+       this.rememberActionPresentation(result);
+       // Persist this turn so the next turn has conversation context.
+-      this.history.push({ role: "user", content: message });
++      // The history keeps the words and a note that a photo was attached, never the photo.
++      this.history.push({ role: "user", content: Attachments.historyText(message, turnImages) });
+       for (const input of _turnControl?.accepted || []) {
+         this.history.push({ role: "user", content: input.text });
+       }
+diff --git a/skills/agentify-website/runtime/runner.js b/skills/agentify-website/runtime/runner.js
+index 38aeafa..481216e 100644
+--- a/skills/agentify-website/runtime/runner.js
++++ b/skills/agentify-website/runtime/runner.js
+@@ -15,6 +15,7 @@ import { parseAgentResponse, agentPresentationContext, normalizePresentation, co
+ import { applyPendingSteering, runInterruptibleModelCall } from "./turn-control.js";
+ import { assertModelForRouter, effectiveModel } from "./model.js";
+ import { RemoteRegistry } from "./remote.js";
++import { Attachments } from "./attachments.js";
+ 
+ let invocationSequence = 0;
+ 
+@@ -777,7 +778,8 @@ export async function runAgentManual(ctx, agentName, userText, parentSpan, chain
+     if (spec.command) sysParts.push(spec.command.trim());
+     const messages = [{ role: "system", content: sysParts.join("\n\n") || "You are a helpful agent." }];
+     if (isTopFrontMan && ctx.history?.length) messages.push(...ctx.history);
+-    messages.push({ role: "user", content: userText });
++    // Only this site's front agent sees a photo the visitor attached (attachments.js).
++    messages.push({ role: "user", content: isTopFrontMan ? Attachments.content(userText, ctx.images) : userText });
+ 
+     const model = agentModel(ctx, spec);
+     // A partner context carries this site's step limit (engine.js _makeCtx), so a partner
+diff --git a/skills/agentify-website/runtime/ui.js b/skills/agentify-website/runtime/ui.js
+index 34c3c1d..ed4eb53 100644
+--- a/skills/agentify-website/runtime/ui.js
++++ b/skills/agentify-website/runtime/ui.js
+@@ -29,6 +29,7 @@ import { OpenRouterConnect } from "./openrouter-connect.js";
+ import { OtariConnect } from "./otari-connect.js";
+ import { InUseLine } from "./in-use-line.js";
+ import { EnterKey } from "./enter-key.js";
++import { Attachments } from "./attachments.js";
+ import { isPublisherFundedRouter } from "./engine.js";
+ import { trustedHtml } from "./trusted-types.js";
+ 
+@@ -243,6 +244,11 @@ fieldset.ns-w-row{min-width:0;margin:0;padding:0;border:0}
+ .ns-inputbar input{flex:1 1 220px;min-width:0;padding:8px 10px;border:1px solid var(--ns-border,#ccc);border-radius:8px;font-size:14px}
+ .ns-inputbar button{padding:8px 16px;background:var(--ns-primary,#2563eb);color:#fff;border:0;border-radius:8px;cursor:pointer;font-weight:600}
+ .ns-inputbar button:disabled{opacity:.5;cursor:default}
++.ns-inputbar button.ns-attach{background:transparent;color:var(--ns-primary,#2563eb);border:1px solid var(--ns-primary,#2563eb)}
++.ns-attachments{display:flex;align-items:center;gap:10px;padding:8px 10px 0;font-size:13px;color:var(--ns-muted,#666)}
++.ns-attachments img,.ns-msg img.ns-photo{max-height:96px;max-width:160px;border-radius:8px;border:1px solid var(--ns-border,#ccc);display:block}
++.ns-msg img.ns-photo{margin-top:6px}
++.ns-attachments button{background:transparent;border:1px solid var(--ns-border,#ccc);border-radius:8px;padding:4px 10px;cursor:pointer;font-size:13px}
+ .ns-inputbar[data-turn-active="true"]{border-top-color:color-mix(in srgb,var(--ns-primary,#2563eb) 45%,var(--ns-border,#e2e2e2))}
+ .ns-inputbar[data-turn-active="true"] .ns-input{box-shadow:0 0 0 2px color-mix(in srgb,var(--ns-primary,#2563eb) 12%,transparent)}
+ .ns-send.ns-send-steering{background:var(--ns-accent,var(--ns-primary,#2563eb))}
+@@ -438,8 +444,10 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
+         <div class="ns-msg bot">${escapeHtml(title)}\n\n${escapeHtml(needsByok ? setupMessage : "Ask me anything to see the web of agents in action.")}</div>
+       </div>
+       ${settingsSlot ? "" : settingsHtml}
++      ${Attachments.enabled(manifest) ? `<div class="ns-attachments" id="ns-attachments" hidden></div>` : ""}
+       <div class="ns-inputbar" data-turn-active="false">
+         <input id="ns-input" class="ns-input" placeholder="Type a request…" />
++        ${Attachments.enabled(manifest) ? `<input type="file" id="ns-photo" accept="image/*" hidden /><button id="ns-attach" class="ns-attach" type="button" title="Attach a photo. It is sent only to the AI provider you chose.">Photo</button>` : ""}
+         <button id="ns-send" class="ns-send">Send</button>
+         <button id="ns-newchat" title="Clear conversation history" style="background:transparent;color:var(--ns-muted,#888);border:1px solid var(--ns-border,#ccc)">New chat</button>
+       </div>
+@@ -520,6 +528,43 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
+   const sendBtn = root.querySelector("#ns-send");
+   const inputBar = root.querySelector(".ns-inputbar");
+   const newChatBtn = root.querySelector("#ns-newchat");
++  // Photo attachment (attachments.js). These are null when the site has not turned it on.
++  const photoInput = root.querySelector("#ns-photo");
++  const attachBtn = root.querySelector("#ns-attach");
++  const attachRow = root.querySelector("#ns-attachments");
++  let pendingImages = [];
++  function drawAttachments() {
++    if (!attachRow) return;
++    attachRow.replaceChildren();
++    attachRow.hidden = pendingImages.length === 0;
++    for (const url of pendingImages) {
++      const img = document.createElement("img");
++      img.src = url;
++      img.alt = "The photo you are about to send";
++      const note = document.createElement("span");
++      note.textContent = "Goes with your next message, to your AI provider only.";
++      const remove = document.createElement("button");
++      remove.type = "button";
++      remove.id = "ns-attach-remove";
++      remove.textContent = "Remove";
++      remove.addEventListener("click", () => { pendingImages = []; drawAttachments(); });
++      attachRow.append(img, note, remove);
++    }
++  }
++  attachBtn?.addEventListener("click", () => photoInput.click());
++  photoInput?.addEventListener("change", async () => {
++    const file = photoInput.files?.[0];
++    photoInput.value = "";
++    if (!file) return;
++    try {
++      pendingImages = [await Attachments.fromFile(file)];
++    } catch (error) {
++      pendingImages = [];
++      addBubble(msgs, "bot", "⚠️ " + error.message);
++    }
++    drawAttachments();
++    input.focus();
++  });
+   const countEl = root.querySelector("#ns-count");
+   const breadcrumb = root.querySelector("#ns-breadcrumb");
+ 
+@@ -632,9 +677,10 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
+     sendBtn.title = active ? "Add guidance to the running turn" : "Send a new request";
+     input.placeholder = active ? "Add guidance while the agents work…" : idlePlaceholder;
+     newChatBtn.disabled = active;
++    if (attachBtn) attachBtn.disabled = active;
+   }
+ 
+-  async function runUserTurn(text, interaction) {
++  async function runUserTurn(text, interaction, images = []) {
+     if (actionSubmissionBusy) return false;
+     if (interaction?.executeActions) {
+       if (activeTurnStream) return false;
+@@ -654,10 +700,18 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
+     if (!text || activeTurnStream) return false;
+     if (!await validateConfiguredModel()) return false;
+     input.value = "";
+-    addBubble(msgs, "user", text);
++    const userBubble = addBubble(msgs, "user", text);
++    for (const url of images) {
++      const img = document.createElement("img");
++      img.className = "ns-photo";
++      img.src = url;
++      img.alt = "The photo you sent";
++      userBubble.append(img);
++    }
++    if (images.length) { pendingImages = []; drawAttachments(); }
+     currentBot = null;
+     // The engine adds the private context it keeps for this chat.
+-    const stream = engine.streamTurn(text, { interaction });
++    const stream = engine.streamTurn(text, { interaction, images });
+     activeTurnStream = stream;
+     setTurnInputState(true);
+     try {
+@@ -690,9 +744,10 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
+   }
+   const send = () => {
+     const text = (input.value || "").trim();
+-    if (!text) return false;
++    if (!text && !pendingImages.length) return false;
+     if (activeTurnStream) {
+-      if (!activeTurnStream.steer?.(text)) return false;
++      // Guidance for a running turn is words only. A photo waits for the next message.
++      if (!text || !activeTurnStream.steer?.(text)) return false;
+       input.value = "";
+       const bubble = addBubble(msgs, "user", text);
+       bubble.classList.add("ns-steering-message");
+@@ -700,7 +755,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
+       msgs.scrollTop = msgs.scrollHeight;
+       return true;
+     }
+-    return runUserTurn(text);
++    return runUserTurn(text || Attachments.prompt(manifest), undefined, pendingImages);
+   };
+ 
+   sendBtn.addEventListener("click", send);
+@@ -710,6 +765,8 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
+   });
+   newChatBtn.addEventListener("click", () => {
+     engine.resetHistory();
++    pendingImages = [];
++    drawAttachments();
+     currentBot = null;
+     [...msgs.children].forEach((el) => { if (el !== msgs.firstElementChild && el.dataset.welcome !== "true") el.remove(); });
+     const welcome = msgs.querySelector('[data-welcome="true"]');

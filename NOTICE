@@ -1,0 +1,47 @@
+Tally Plate
+Copyright 2026 ujwalsv
+
+This product includes software by others.
+
+agentic-web, by Cognizant AI Lab
+  https://github.com/cognizant-ai-labs/agentic-web
+  Apache License 2.0
+  vendor/agentic-web/ is an unchanged copy at commit 588a6b1. sites/*/runtime/ is its browser
+  runtime, changed as the six files in patches/ show: runtime-consent.patch,
+  runtime-image-attachment.patch, runtime-usage.patch, runtime-log.patch,
+  runtime-otari-host.patch and runtime-visitor.patch. Its licence is in each
+  runtime folder as LICENSE.txt.
+
+Hanken Grotesk, by The Hanken Grotesk Project Authors
+  https://github.com/marcologous/hanken-grotesk
+  SIL Open Font License 1.1
+  sites/*/ui/hanken-grotesk.woff2, with its licence beside it as hanken-grotesk-OFL.txt.
+
+Photographs, all from Wikimedia Commons
+  sites/tally/photos/school-lunch-finland.jpg
+    School lunch in ylästö school.jpg, by Jukajuha, CC0 1.0
+    https://commons.wikimedia.org/wiki/File:School_lunch_in_yl%C3%A4st%C3%B6_school.jpg
+  sites/tally/photos/school-lunch-usda.jpg, and with its background cut away as
+  school-lunch-tray.webp in sites/tally/photos/ and sites/desk/photos/
+    School lunch tray MyPlate 20210810-FNS-UNC-0015.jpg, by the U.S. Department of Agriculture,
+    public domain
+    https://commons.wikimedia.org/wiki/File:School_lunch_tray_MyPlate_20210810-FNS-UNC-0015.jpg
+  sites/tally/photos/glass-of-milk.webp, cut out and recolored
+    Glass of Milk (33657535532).jpg, by NIAID, CC BY 2.0
+    https://commons.wikimedia.org/wiki/File:Glass_of_Milk_(33657535532).jpg
+  sites/sponsor/photos/orange-slice.jpg
+    Blood orange slice.jpg, by Rhododendrites, CC BY-SA 4.0
+    https://commons.wikimedia.org/wiki/File:Blood_orange_slice.jpg
+  spikes/plates/chicken_rice_veg.jpg, used only to test models
+    Liat Portal for Foodie Disorder - Grilled chicken with rice and vegetables.jpg, by HaJunkiyada,
+    CC BY-SA 4.0
+    https://commons.wikimedia.org/wiki/File:Liat_Portal_for_Foodie_Disorder_-_Grilled_chicken_with_rice_and_vegetables.jpg
+  spikes/plates/oatmeal.jpg, used only to test models
+    Oatmeal porridge 1-minute with additional ingredients.jpg, by UserTwoSix, CC BY-SA 4.0
+    https://commons.wikimedia.org/wiki/File:Oatmeal_porridge_1-minute_with_additional_ingredients.jpg
+  Licences: https://creativecommons.org/publicdomain/zero/1.0/
+  https://creativecommons.org/licenses/by/2.0/ and https://creativecommons.org/licenses/by-sa/4.0/
+
+The meal pattern, the payment rates and the crediting of foods come from publications of the
+United States government. shared/cacfp_rules.json, shared/rates.json and
+shared/proposed_rules.json name each source.

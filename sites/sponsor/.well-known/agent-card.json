@@ -1,0 +1,72 @@
+{
+  "name": "Wren Hill Food Program",
+  "description": "The agent of a fictional food program sponsor, made for a demo. It answers a home's agent about claim deadlines, payment rates and its own meal rules, and takes a month's claim once the provider signs.",
+  "version": "1.0.0",
+  "provider": {
+    "organization": "Tally Plate",
+    "url": "http://127.0.0.1:8083/"
+  },
+  "documentationUrl": "http://localhost:8084/#claims-policy",
+  "iconUrl": "http://localhost:8084/ui/favicon.svg",
+  "supportedInterfaces": [
+    {
+      "url": "http://localhost:8084/sponsor_desk",
+      "protocolBinding": "nsdeploy-link/v1",
+      "protocolVersion": "1"
+    }
+  ],
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false,
+    "extensions": [
+      {
+        "uri": "https://github.com/cognizant-ai-labs/agentic-web",
+        "description": "Loaded and run by the caller's own page with the open agentic web runtime, after the visitor agrees.",
+        "required": false
+      }
+    ]
+  },
+  "defaultInputModes": [
+    "text/plain"
+  ],
+  "defaultOutputModes": [
+    "text/plain"
+  ],
+  "skills": [
+    {
+      "id": "precheck-meal",
+      "name": "Say whether it would pay for a meal",
+      "description": "Judges a meal by the federal meal pattern and then by the rules this sponsor's agreement adds.",
+      "tags": [
+        "meal-pattern",
+        "sponsor-rules"
+      ],
+      "examples": [
+        "Would you pay for a lunch of milk, brown rice, green beans, orange slices and chicken nuggets?"
+      ]
+    },
+    {
+      "id": "claim-policy",
+      "name": "Deadlines and rates",
+      "description": "Says which month's claim is open, when it is due and what each meal pays at tier I and tier II.",
+      "tags": [
+        "claims",
+        "rates"
+      ],
+      "examples": [
+        "Which month's claim can I file today, and when is it due?",
+        "What do you pay per child for lunch at tier 1 and tier 2?"
+      ]
+    },
+    {
+      "id": "take-claim",
+      "name": "Take a month's claim",
+      "description": "Receives the month's counts from a home's own agent, compares them with a sealed copy, and files them once the provider signs in the sponsor's window.",
+      "tags": [
+        "claims",
+        "human-approval",
+        "sly-data"
+      ]
+    }
+  ]
+}

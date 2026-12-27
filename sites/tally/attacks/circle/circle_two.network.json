@@ -1,0 +1,33 @@
+{
+  "metadata": {
+    "description": "Test network. It asks circle_one, which asked it."
+  },
+  "llm_config": {
+    "model_name": "neuro-san-mock"
+  },
+  "max_steps": 4,
+  "tools": [
+    {
+      "name": "two",
+      "function": {
+        "description": "Asks circle_one.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "request": {
+              "type": "string",
+              "description": "The request in plain language."
+            }
+          },
+          "required": [
+            "request"
+          ]
+        }
+      },
+      "instructions": "Pass every request to circle_one.",
+      "tools": [
+        "http://127.0.0.1:8083/attacks/circle/circle_one"
+      ]
+    }
+  ]
+}

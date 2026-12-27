@@ -1,0 +1,99 @@
+diff --git a/skills/agentify-website/runtime/engine.js b/skills/agentify-website/runtime/engine.js
+index 6d244ff..cea087d 100644
+--- a/skills/agentify-website/runtime/engine.js
++++ b/skills/agentify-website/runtime/engine.js
+@@ -180,18 +180,33 @@ export class Engine {
+     return pending;
+   }
+ 
+-  // Ask the user to approve contacting another hosted network. Remembers
+-  // "always" per origin; defaults to allow when no UI hook is attached (headless).
++  // Ask the visitor to approve contacting another site. Remembers "always" per origin.
++  // Only a clear yes is a yes: with nobody to ask (no UI hook), or any other answer,
++  // nothing is contacted. A headless host that wants calls to run sets onConsent itself.
+   async requestConsent(info, composition = null) {
+     return this.askVisitor(async () => {
+       if (this.consent.get(info.peerOrigin) === "always") return "allow";
+-      if (typeof this.onConsent !== "function") return "allow";
++      if (typeof this.onConsent !== "function") return "decline";
+       const decision = await this.onConsent(info);
+       if (decision === "always") { this.consent.set(info.peerOrigin, "always"); return "allow"; }
+-      return decision || "allow";
++      return decision === "allow" ? "allow" : "decline";
+     }, composition);
+   }
+ 
++  // The name this page's own network gives the site at a URL, in link_labels, or "".
++  // A consent card for a service uses it. It never uses a name from a partner's network:
++  // a partner must not choose the words the visitor reads before she agrees.
++  serviceLabel(url) {
++    let origin;
++    try { origin = new URL(url).origin; } catch { return ""; }
++    for (const [key, label] of Object.entries(this.top?.network?.linkLabels || {})) {
++      try {
++        if (typeof label === "string" && label.trim() && new URL(key, `${this.top.base}/`).origin === origin) return label.trim();
++      } catch {}
++    }
++    return "";
++  }
++
+   // Load the prebuilt LangChain.js AgentRunner bundle and use it as the loop.
+   async enableLangChain() {
+     const mod = await import("./generated/agent-runner.bundle.js");
+@@ -420,6 +435,7 @@ export class Engine {
+       resolveMcp: (ref, parentSpan) => self.resolveMcp(ref, parentSpan, slyData, manifest),
+       resolveLink: (ref, parentSpan) => self.resolveLink(ref, network, base, parentSpan, composition),
+       requestConsent: (info) => self.requestConsent(info, composition),
++      serviceLabel: (url) => self.serviceLabel(url),
+       confirmWebsiteActions: (items) => self.askVisitor(() => self.onActionConfirm(items), composition),
+       // LangChain.js AgentRunner intrinsic (neuro-san-web owns the loop)
+       // The bundled LangChain runner expects an HTTP OpenAI-compatible endpoint.
+diff --git a/skills/agentify-website/runtime/runner.js b/skills/agentify-website/runtime/runner.js
+index 35aa000..38aeafa 100644
+--- a/skills/agentify-website/runtime/runner.js
++++ b/skills/agentify-website/runtime/runner.js
+@@ -264,15 +264,17 @@ export async function buildToolTable(ctx, spec, chain, parentSpan) {
+       // Discovering third-party MCP tools requires a tools/list call. Gate that
+       // cross-site contact before anything is sent. Same-site services are already
+       // within the page's trust boundary and must not produce an approval prompt.
+-      const host = hostOfUrl(typeof ref === "string" ? ref : ref.url);
++      const mcpUrl = typeof ref === "string" ? ref : ref.url;
++      const host = hostOfUrl(mcpUrl);
+       const requiresApproval = requiresThirdPartyApproval(ref, ctx.baseOrigin);
+       if (requiresApproval) {
+         const decision = await ctx.requestConsent?.({
+-          kind: "mcp", phase: "discover", peerLabel: "Destination service", peerOrigin: host,
+-          requestText: "(discover available tools)",
++          kind: "mcp", phase: "discover", peerLabel: ctx.serviceLabel?.(mcpUrl) || host, peerOrigin: host,
++          requestText: "Ask which tools it offers. Nothing about you is sent.",
+           est: { totalTokens: 0, costText: ctx.mock ? "$0.00 (mock)" : "metadata only" },
+         });
+-        if (decision === "decline") {
++        // Only a clear yes lets the request go out.
++        if (decision !== "allow") {
+           ctx.trace.note("consent", { parent: parentSpan, origin: ctx.displayOrigin, peerOrigin: host, phase: "discover", decision: "declined" });
+           continue;
+         }
+@@ -601,11 +603,11 @@ export async function dispatchToolCall(ctx, entry, args, parentSpan, chain) {
+       const host = hostOfUrl(entry.client.url);
+       const requestText = argsToText(args);
+       const decision = await ctx.requestConsent?.({
+-        kind: "mcp", phase: "call", peerLabel: "Destination service", peerOrigin: host,
++        kind: "mcp", phase: "call", peerLabel: ctx.serviceLabel?.(entry.client.url) || host, peerOrigin: host,
+         requestText,
+         est: { totalTokens: Math.round((requestText.length + 80) / 4), costText: ctx.mock ? "$0.00 (mock)" : null },
+       });
+-      if (decision === "decline") {
++      if (decision !== "allow") {
+         ctx.trace.note("consent", { parent: parentSpan, origin: ctx.displayOrigin, peerOrigin: host, phase: "call", decision: "declined" });
+         return `The user declined to send this request to ${host}. Continue without it.`;
+       }
+@@ -650,7 +652,7 @@ export async function dispatchToolCall(ctx, entry, args, parentSpan, chain) {
+         releaseRemoteBudget(ctx.composition, budgetKey);
+         throw err;
+       }
+-      if (decision === "decline") {
++      if (decision !== "allow") {
+         releaseRemoteBudget(ctx.composition, budgetKey);
+         ctx.trace.note("consent", { parent: parentSpan, origin: ctx.displayOrigin, peerOrigin: host, decision: "declined" });
+         return `The user declined to contact ${host}. Proceed without it and note that to the user.`;
