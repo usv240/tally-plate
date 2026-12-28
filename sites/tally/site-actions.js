@@ -6,42 +6,7 @@
 // rules live in one place. Nothing here returns a child's name, birth date or allergy.
 import { App, TallyPage } from "./script.js";
 import { SponsorIndex } from "./sponsor-index.js";
-
-const COMPONENTS = ["milk", "fruit", "vegetable", "grain", "meat_alt", "juice", "none"];
-const MEALS = ["breakfast", "lunch", "supper", "snack"];
-const AGE_GROUPS = ["infant", "1-2", "3-5", "6-12", "13-18"];
-
-const ITEMS_SCHEMA = {
-  type: "array",
-  minItems: 1,
-  maxItems: 40,
-  description: "Every food and drink on the plate, one entry each, as the provider named it or as seen in their photo. Split a dish into its foods: a turkey sandwich is turkey and bread.",
-  items: {
-    type: "object",
-    additionalProperties: false,
-    required: ["name", "component"],
-    properties: {
-      name: {
-        type: "string",
-        minLength: 1,
-        maxLength: 80,
-        description: 'The food in plain English words, such as "green beans", also when the provider writes in another language.',
-      },
-      component: {
-        type: "string",
-        enum: COMPONENTS,
-        description:
-          "The one meal component this food counts toward. Fluid milk is milk. Cheese, yogurt, eggs, beans, meat, fish and nut butter are meat_alt. Bread, rice, pasta, cereal, oatmeal, crackers and tortillas are grain. 100% juice is juice, not fruit. Water, condiments, sweets and chips are none.",
-      },
-    },
-  },
-};
-
-const MEAL_TYPE_SCHEMA = {
-  type: "string",
-  enum: MEALS,
-  description: "Which meal this is. Ask the provider when they have not said and the time of day does not make it plain.",
-};
+import { AGE_GROUPS, ITEMS_SCHEMA, MEAL_TYPE_SCHEMA } from "./meal-schema.js";
 
 /**
  * Describes the page's operations as actions the agents can call.

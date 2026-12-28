@@ -29,6 +29,8 @@ async function tallyChecks() {
     await tab.shot("tally-hero");
     await tab.run(`[...document.querySelectorAll("#quick-plate .chip")].find((c) => c.textContent === "Orange slices").click()`);
     assert.match(await tab.text("#hero-verdict"), /pays \$19\.86/);
+    // The federal rules are the minimum, so a paid plate leads to the sponsor's agent.
+    assert.match(await tab.text("#hero-ask"), /Will your sponsor pay\? Ask its agent/);
     assert.equal(await tab.run(`document.querySelectorAll("#hero-tally .stroke.on").length + (document.querySelector("#hero-tally .strike.on") ? 1 : 0)`), 6);
     await tab.shot("tally-hero-paid");
   });

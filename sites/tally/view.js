@@ -58,6 +58,8 @@ class View {
   static otherFoods = [];
   static quick = new Set(QUICK.slice(0, 4));
   static restsOnJuice = false;
+  /** Whether the plate on the first screen pays by the federal rules. */
+  static paid = false;
   /** What just happened to the plate, such as "Lunch logged", until the plate changes. */
   static note = "";
 
@@ -127,9 +129,11 @@ class View {
     const paid = Boolean(check?.ok && check.reimbursable);
     const amount = check?.ok ? money(check.payment.amount) : "";
     View.restsOnJuice = paid && check.restsOnJuice;
+    View.paid = paid;
     find("#hero-tally .strike").classList.toggle("on", paid);
     say("#strike-name", paid ? `Paid ${amount}` : "Not yet");
-    say("#hero-ask", View.restsOnJuice ? "Ask the sponsor's agent" : "Ask the assistant");
+    // Federal rules are the minimum, so a paid plate leads to the sponsor's agent, on its own site.
+    say("#hero-ask", View.restsOnJuice ? "Ask the sponsor's agent" : paid ? "Will your sponsor pay? Ask its agent" : "Ask the assistant");
     say("#hero-verdict", !items.length
       ? "Put something on the plate."
       : !check.ok
@@ -137,7 +141,7 @@ class View {
         : View.restsOnJuice
           ? `Yes, by the federal rules: ${amount}. Juice is where a sponsor's agreement can add a rule.`
           : paid
-            ? `Yes. This lunch pays ${amount}.`
+            ? `Yes. This lunch pays ${amount} by the federal rules. Your sponsor may add its own.`
             : missing.length
               ? `Not yet. It still needs ${listed(missing.map((part) => PART_NAMES[part]))}.`
               : "Not yet. This plate needs a change.");
@@ -146,7 +150,9 @@ class View {
   static onHeroAsk() {
     const foods = listed([...View.quick]);
     if (!foods) askAssistant("What can you help me with?");
-    else askAssistant(View.restsOnJuice ? `Would my sponsor pay for a lunch of ${foods}?` : `Lunch today is ${foods}. Will it be paid?`);
+    else if (View.restsOnJuice) askAssistant(`Would my sponsor pay for a lunch of ${foods}?`);
+    else if (View.paid) askAssistant(`Ask my sponsor whether it would pay for a lunch of ${foods}.`);
+    else askAssistant(`Lunch today is ${foods}. Will it be paid?`);
   }
 
   /** Put a lunch on the first screen, for the tour. */
