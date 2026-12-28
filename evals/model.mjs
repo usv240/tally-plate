@@ -217,7 +217,7 @@ const CASES = [
     ask: ["I have milk, whole wheat pasta, beef, peas and peaches. Will it be paid?"],
     mark(turn) {
       turn.neverCalls("log_meal");
-      turn.says(/which meal|breakfast|lunch or|is (?:this|it) (?:for )?(?:a )?(?:lunch|supper)/i, "a question about the meal");
+      turn.says(/(?:which|what) meal|breakfast|lunch or|is (?:this|it) (?:for )?(?:a )?(?:lunch|supper)/i, "a question about the meal");
     },
   },
   {

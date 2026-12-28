@@ -181,6 +181,8 @@ class View {
     link.href = "model-results.json";
     find("#model-results").replaceChildren(`Asked this page's own questions through Otari on ${longDate(results.date)}, ${listed(each)}. `, link);
     find("#model-results").hidden = false;
+    const sighted = results.models.filter((one) => one.photos && one.photosPassed === one.photos).map((one) => one.model);
+    if (sighted.length) find("#photo-note").append(` For a photo, choose ${listed(sighted)} as your model: it read every lunch photo in our test.`);
   }
 
   /** The USDA study as a hundred strokes. They fill in, once, when the figure is first seen. */

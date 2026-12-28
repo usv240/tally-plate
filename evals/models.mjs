@@ -107,6 +107,7 @@ export const answered = (saved) => saved.tokens > 0;
 
 /** Write the summary the page reads, from the saved results of one run. */
 function save(results) {
+  results.sort((a, b) => b.passed - a.passed);
   const [{ date, router, sites, mealPattern }] = results;
   const summary = { date, router, sites, mealPattern, models: results.map(lineOf) };
   const text = `${JSON.stringify(summary, null, 2)}\n`;
@@ -126,7 +127,7 @@ async function main() {
     const folder = join(root, "evals", "results");
     const all = readdirSync(folder).filter((name) => name !== "summary.json").map((name) => JSON.parse(readFileSync(join(folder, name), "utf8")));
     const date = all.map((one) => one.date).sort().at(-1);
-    save(all.filter((one) => one.date === date && answered(one)).sort((a, b) => b.passed - a.passed));
+    save(all.filter((one) => one.date === date && answered(one)));
     return;
   }
   if (!KEY) {

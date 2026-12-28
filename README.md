@@ -124,7 +124,7 @@ npm run test:browser    the whole journey in a real Chrome (start the sites firs
 npm run test:stage1     the organizers' checker on each site (start the sites first)
 ```
 
-To measure real models, put your own key in `OTARI_API_KEY` and run `node evals/models.mjs`. It asks three models 20 questions each, two of them about photos of real lunches: the model the network names, and two more from other makers that the router lists for your key. It records which were answered correctly, how fast and with how many tokens, then saves one summary that Tally Plate's page shows under "Built with". A model the router never lets answer is left out. On December 27, 2026, `alibaba/qwen3.8-flash` got 18 of 20 right and `mistralai/mistral-small-4` got 14; neither read the two photos. `node evals/model.mjs` asks one model. The key is used for the calls and never printed or saved.
+To measure real models, put your own key in `OTARI_API_KEY` and run `node evals/models.mjs`. It asks three models 20 questions each, two of them about photos of real lunches: the model the network names, and two more from other makers that the router lists for your key. It records which were answered correctly, how fast and with how many tokens, then saves one summary that Tally Plate's page shows under "Built with". A model the router never lets answer is left out. On December 28, 2026 (UTC), `google/gemini-2.5-flash` got 20 of 20 right, both photos included, `alibaba/qwen3.8-flash` 18 and `mistralai/mistral-small-4` 16. `node evals/model.mjs` asks one model. The key is used for the calls and never printed or saved.
 
 To check the MCP server against MCP's own client library, see the top of [evals/mcp_client.mjs](evals/mcp_client.mjs).
 

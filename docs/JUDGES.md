@@ -67,7 +67,7 @@ What to expect: Meal Pattern Desk is an MCP server with seven tools at `/mcp`, a
 
 Under the chat on any of the three sites, open "Use your own AI model" and add your own key. The default route is Mozilla Otari. The key goes from your browser to the provider you pick and never to these sites' servers. With an Otari key, the receipt shows what each answer cost beside what the meal is worth.
 
-On December 27, 2026, two real models answered this page's 20 questions through Otari. `alibaba/qwen3.8-flash` got 18 right and `mistralai/mistral-small-4` got 14. Neither read the two photo questions, so to see a photo step, use the demo script or a model that accepts pictures. Every answer is in [evals/results/](../evals/results/).
+On December 28, 2026 (UTC), three real models answered this page's 20 questions through Otari. `google/gemini-2.5-flash` got all 20 right, both photos included, `alibaba/qwen3.8-flash` got 18 and `mistralai/mistral-small-4` got 16. The other two did not read the photos, so for a photo choose `google/gemini-2.5-flash`. It is billed from an Otari balance: its 20 answers cost under 7 cents. Every answer is in [evals/results/](../evals/results/).
 
 ## What is real and what is a demo
 
