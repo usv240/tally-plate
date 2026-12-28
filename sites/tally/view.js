@@ -182,6 +182,7 @@ class View {
     find("#model-results").replaceChildren(`Asked this page's own questions through Otari on ${longDate(results.date)}, ${listed(each)}. `, link);
     find("#model-results").hidden = false;
     const sighted = results.models.filter((one) => one.photos && one.photosPassed === one.photos).map((one) => one.model);
+    SamplePhotos.readers = sighted;
     if (sighted.length) find("#photo-note").append(` For a photo, choose ${listed(sighted)} as your model: it read every lunch photo in our test.`);
   }
 

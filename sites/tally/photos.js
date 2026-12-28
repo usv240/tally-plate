@@ -34,6 +34,26 @@ export class SamplePhotos {
     },
   };
 
+  /** Models that read every photo in our own test (model-results.json). The page fills this in. */
+  static readers = [];
+
+  /**
+   * A row for the receipt when a visitor's own model was sent a photo and could not read it. Many
+   * models take no pictures, and their provider may say only that it is busy.
+   *
+   * :param events: The newest question's trace events.
+   * :param sent: Whether that question came with a photo.
+   * :return: The row in a list, or an empty list when there is nothing to say.
+   */
+  static advice(events, sent) {
+    const called = events.filter((event) => event.kind === "model_call" && event.phase === "end" && !event.mock);
+    const over = events.some((event) => event.kind === "run" && event.phase === "end");
+    const read = events.some((event) => event.kind === "tool" && /check_meal$/.test(event.tool));
+    const other = SamplePhotos.readers.filter((model) => !called.some((event) => event.model === model));
+    if (!sent || !over || read || !called.length || !other.length) return [];
+    return [{ name: "To read this photo", links: [{ href: "#photo-note", text: `Choose ${listed(other)} as your model` }] }];
+  }
+
   /** What is on a photo, as a visitor would type it. */
   static words({ mealType, items }) {
     return `${mealType[0].toUpperCase()}${mealType.slice(1)} is ${listed(items.map(({ name }) => name))}.`;

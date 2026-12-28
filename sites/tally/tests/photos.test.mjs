@@ -22,6 +22,22 @@ test("one sample lunch is a glass of milk short, and the other is paid", () => {
   assert.equal(judge("usda").reimbursable, true);
 });
 
+test("a photo the visitor's model could not read gets the name of one that can", () => {
+  SamplePhotos.readers = ["maker/sees"];
+  const call = { kind: "model_call", phase: "end", model: "maker/words-only", status: "error" };
+  const over = { kind: "run", phase: "end", status: "error" };
+  const [row] = SamplePhotos.advice([call, over], true);
+  assert.deepEqual(row.links, [{ href: "#photo-note", text: "Choose maker/sees as your model" }]);
+  const quiet = (events, sent = true) => assert.deepEqual(SamplePhotos.advice(events, sent), []);
+  quiet([call, over], false); // no photo was sent
+  quiet([call]); // still working
+  quiet([{ ...call, mock: true }, over]); // the script answered
+  quiet([{ ...call, model: "maker/sees" }, over]); // it is already the one in use
+  quiet([call, { kind: "tool", phase: "end", tool: "website_check_meal" }, over]); // it read the photo
+  SamplePhotos.readers = [];
+  quiet([call, over]); // no model has been tested
+});
+
 test("the script checks a sample photo by the foods written down for it, and says so", () => {
   const url = "data:image/jpeg;base64,U0FNUExF";
   DemoModel.photos.set(url, SamplePhotos.words(SamplePhotos.ALL.finland));

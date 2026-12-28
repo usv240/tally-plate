@@ -13,6 +13,7 @@ import { offerActions } from "./shared/webmcp.mjs";
 import { SponsorLink } from "./sponsor-link.js";
 import { Roster } from "./roster.js";
 import { Sealed } from "./sealed.js";
+import { SamplePhotos } from "./photos.js";
 import { Receipt } from "./ui/receipt.js";
 import { Usage } from "./usage.js";
 
@@ -83,7 +84,8 @@ export class AssistantMount {
       booted.engine.onActionConfirm = AssistantMount.review;
       AssistantMount.defaultConsent = booted.engine.onConsent;
       booted.engine.onConsent = AssistantMount.consent;
-      Receipt.start(booted.engine, AssistantMount.sites);
+      const withPhoto = () => Boolean([...document.querySelectorAll("#ns-msgs .ns-msg.user")].at(-1)?.querySelector(".ns-photo"));
+      Receipt.start(booted.engine, AssistantMount.sites, (events) => SamplePhotos.advice(events, withPhoto()));
       Usage.start(booted.engine);
       Roster.start(booted.engine);
       Sealed.watch(booted.engine);

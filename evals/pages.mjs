@@ -17,7 +17,7 @@ const DESK = argument("desk", "http://[::1]:8085");
 const only = argument("only");
 
 const OVERFLOW = `[...document.querySelectorAll("body *")].filter((n) => { const b = n.getBoundingClientRect(); if (!b.width || b.right <= innerWidth + 1) return false; for (let p = n.parentElement; p; p = p.parentElement) if (getComputedStyle(p).overflowX !== "visible") return false; return true; }).slice(0, 4).map((n) => n.tagName + "." + n.className + "#" + n.id)`;
-const browser = await Browser.launch({ shots: argument("shots") });
+const browser = await Browser.launch({ limit: only === "demo" ? 160 : 80, shots: argument("shots") });
 const checks = new Checks();
 const check = (what, run) => checks.run(what, run);
 
@@ -374,9 +374,11 @@ async function keyChecks() {
   const KEY = "otk_made-up-for-this-test";
   const LUNCH = "Lunch today is milk, chicken, brown rice, green beans and orange slices. Will it be paid?";
   const sent = [];
+  let refusing = false;
   const tab = await browser.open("about:blank");
   await tab.answer("https://api.otari.ai/*", async ({ method, headers, postData }) => {
     if (method !== "POST") return { status: 204 };
+    if (refusing) return { status: 502, type: "application/json", body: JSON.stringify({ detail: "All upstream providers failed" }) };
     sent.push({ headers, body: JSON.parse(postData) });
     // The page's own script, sent the way Otari streams an answer: the last chunk holds the price.
     const text = (await DemoModel.respond(postData).text()).replaceAll("tally-demo-script", "alibaba/qwen3.8-flash");
@@ -416,6 +418,17 @@ async function keyChecks() {
       assert.deepEqual(body.stream_options, { include_usage: true });
       assert.ok(!/\b(Nia|Mateo|Leo|Sam|Ava|Ruby)\b|NC-0417/.test(JSON.stringify(body)), "a name or the provider's number");
     }
+  });
+  await check("When the visitor's model cannot take a photo, the receipt names one that can, and its link opens the setting.", async () => {
+    refusing = true;
+    await tab.run(`document.querySelector('[data-photo="finland"]').click()`);
+    await tab.until(`/To read this photo[\\s\\S]*Choose google\\/gemini-2\\.5-flash as your model/.test(${receipt})`, "the advice", 30000);
+    await tab.shot("tally-photo-advice");
+    await tab.run(`document.querySelector("#own-key").open = false`);
+    await tab.run(`document.querySelector('#receipt a[href="#photo-note"]').click()`);
+    await tab.until(`document.querySelector("#own-key").open`, "the setting to open");
+    // The refusals above are this check's own doing.
+    browser.errors.splice(0, browser.errors.length, ...browser.errors.filter((line) => !/502.*api\.otari\.ai/.test(line)));
   });
 }
 
