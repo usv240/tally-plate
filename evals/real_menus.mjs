@@ -147,6 +147,9 @@ function main() {
     // are planned to comply: the second is a check that the engine does not cry wolf.
     realPrograms: tally(all.filter((m) => !SAMPLES.has(m.type))),
     samples: tally(all.filter((m) => SAMPLES.has(m.type))),
+    // Breakfast, lunch and supper alone: many menus list one food for a snack where two are served.
+    realMainMeals: tally(all.filter((m) => !SAMPLES.has(m.type) && m.mealType !== "snack")),
+    realSnacks: tally(all.filter((m) => !SAMPLES.has(m.type) && m.mealType === "snack")),
     byType,
     byMeal,
     proposalReasons: Object.entries(proposalReasons).sort((a, b) => b[1] - a[1]),

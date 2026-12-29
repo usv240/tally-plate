@@ -7,16 +7,16 @@ const run = JSON.parse(readFileSync(new URL("../real-menus.json", import.meta.ur
 const page = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 
 test("the real-menus panel says what the saved run found", () => {
-  const { realPrograms: real, samples, byType, proposalReasons } = run;
-  const home = byType.home;
+  const { realMainMeals: main, samples, proposalReasons } = run;
   assert.equal(run.mealsJudged, run.mealsWritten);
-  assert.ok(page.includes(`of ${real.meals} meals`));
-  assert.ok(page.includes(`${real.shortWithMilkAdded} meals`));
-  assert.ok(page.includes(`${home.shortWithMilkAdded} of ${home.meals}`));
+  assert.ok(page.includes(`of ${main.meals} breakfasts and lunches`));
+  assert.ok(page.includes(`${main.shortWithMilkAdded} meals`));
+  assert.equal(Math.round(main.meals / main.shortWithMilkAdded), 6);
   assert.equal(samples.shortWithMilkAdded, 0);
   assert.ok(page.includes(`0 of ${samples.meals}`));
   assert.ok(page.includes(`${Math.round(run.overall.proposalShare)} in 100`));
   const breakfasts = proposalReasons.filter(([fix]) => /breakfast/.test(fix)).reduce((sum, [, n]) => sum + n, 0);
   assert.ok(page.includes(`${breakfasts} of them breakfasts`));
+  assert.ok(page.includes(`sample menus lose ${Math.round(samples.proposalShare)} in 100`));
   assert.ok(page.includes(`${run.menus} weekly menus from ${run.states.length} states`));
 });

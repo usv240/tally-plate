@@ -101,6 +101,52 @@
       "paidTodayNotUnderProposal": 18,
       "proposalShare": 24
     },
+    "realMainMeals": {
+      "meals": 258,
+      "paidAsWritten": 144,
+      "paidWithMilkAdded": 214,
+      "shortWithMilkAdded": 44,
+      "shortShare": 17.1,
+      "missing": [
+        [
+          "grain",
+          19
+        ],
+        [
+          "fruit",
+          18
+        ],
+        [
+          "meat_alt",
+          5
+        ],
+        [
+          "vegetable",
+          4
+        ]
+      ],
+      "paidTodayNotUnderProposal": 77,
+      "proposalShare": 36
+    },
+    "realSnacks": {
+      "meals": 161,
+      "paidAsWritten": 127,
+      "paidWithMilkAdded": 127,
+      "shortWithMilkAdded": 34,
+      "shortShare": 21.1,
+      "missing": [
+        [
+          "milk",
+          30
+        ],
+        [
+          "fruit",
+          9
+        ]
+      ],
+      "paidTodayNotUnderProposal": 0,
+      "proposalShare": 0
+    },
     "byType": {
       "home": {
         "meals": 147,
