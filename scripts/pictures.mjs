@@ -105,6 +105,21 @@ const PICTURES = {
     await tab.see("#menu");
     await save(tab, "coming-rules");
   },
+  "own-home": async () => {
+    const tab = await open(TALLY);
+    await tab.until(`!!document.querySelector("#own-start") && document.querySelectorAll("#roll li").length > 0`, "the roll");
+    // The page asks before it erases the sample home; the picture says yes.
+    await tab.run(`window.confirm = () => true; document.querySelector("#own-home").open = true;
+      document.querySelector("#own-name").value = "My home"; document.querySelector("#own-start > button").click()`);
+    for (const [name, born, allergies] of [["Ana", "2023-02-10", "peanut"], ["Ben", "2025-06-01", ""], ["Cal", "2021-09-01", ""]]) {
+      await tab.run(`document.querySelector("#child-name").value = ${JSON.stringify(name)}; document.querySelector("#child-born").value = ${JSON.stringify(born)};
+        document.querySelector("#child-allergies").value = ${JSON.stringify(allergies)}; document.querySelector("#own-child > button:not([type=button])").click()`);
+    }
+    await tab.run(`document.querySelector("#child-name").blur(); document.documentElement.style.scrollBehavior = "auto";
+      scrollTo(0, document.querySelector("#roll-section").getBoundingClientRect().top + scrollY - 88)`);
+    await sleep(600);
+    await save(tab, "own-home");
+  },
   attacks: async () => {
     const tab = await assistant();
     await tab.see("#break");
