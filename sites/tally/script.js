@@ -229,6 +229,109 @@ export class TallyPage {
     return { ok: true };
   }
 
+  // Her own home ------------------------------------------------------------------------
+
+  /**
+   * Use the page for the visitor's own home: the sample children, meals and name go, and only
+   * what she adds is kept, in this browser. Only the page's own form calls it.
+   *
+   * :param input.name: What to call the home on the page. Optional.
+   * :param input.tier: "tier_1" or "tier_2", as her sponsor told her.
+   */
+  startOwnHome({ name = "", tier } = {}) {
+    if (!Object.hasOwn(TIER_NUMBER, tier)) return { ok: false, reason: "Choose Tier I or Tier II. Your sponsor can tell you which.", field: "tier" };
+    const called = String(name ?? "").trim();
+    if (called.length > 80) return { ok: false, reason: "A home's name has at most 80 characters.", field: "name" };
+    const version = this.state.version;
+    const sponsor = this.state.provider.sponsor;
+    this.state = this.fresh();
+    this.state.version = version;
+    this.state.provider = { ...this.state.provider, name: called || "My home", place: "", tier, fictional: false, sponsor };
+    this.state.children = [];
+    this.save();
+    return { ok: true };
+  }
+
+  /** Whether the page holds the visitor's own home rather than the demo one. */
+  isOwnHome() {
+    return this.state.provider.fictional === false;
+  }
+
+  /**
+   * Add a child to her roll. The name and birth date stay in this browser: no tool result carries them.
+   *
+   * :param input.name: A first name, or any name she uses on the page.
+   * :param input.birthDate: YYYY-MM-DD.
+   * :param input.allergies: Foods, such as ["peanut"]. Optional.
+   * :param input.milkNote: Whether a written note about milk is on file. Optional.
+   */
+  addChild({ name, birthDate, allergies = [], milkNote = false } = {}) {
+    const called = String(name ?? "").trim();
+    if (!called || called.length > 40) return { ok: false, reason: "Give the child a name of 1 to 40 characters.", field: "name" };
+    const born = /^\d{4}-\d{2}-\d{2}$/.test(birthDate ?? "") ? new Date(`${birthDate}T12:00:00`) : null;
+    if (!born || Number.isNaN(born.getTime()) || isoDate(born) !== birthDate) return { ok: false, reason: "Give the birth date as a real date.", field: "birthDate" };
+    if (birthDate > this.today()) return { ok: false, reason: "A birth date cannot be in the future.", field: "birthDate" };
+    const [y, m, d] = this.today().split("-");
+    if (birthDate <= `${Number(y) - 19}-${m}-${d}`) return { ok: false, reason: "This page counts children up to age 18.", field: "birthDate" };
+    const foods = (Array.isArray(allergies) ? allergies : []).map((a) => String(a).trim().toLowerCase()).filter(Boolean);
+    if (foods.length > 5 || foods.some((a) => a.length > 30)) return { ok: false, reason: "List at most five allergies, each in a few words.", field: "allergies" };
+    if (this.state.children.length >= 16) return { ok: false, reason: "A family child care home has at most 16 children on this page.", field: "name" };
+    this.state.nextChildNumber = (this.state.nextChildNumber || 1);
+    const id = `own${this.state.nextChildNumber}`;
+    this.state.nextChildNumber += 1;
+    this.state.children.push({ id, name: called, birthDate, allergies: [...new Set(foods)], milkNote: Boolean(milkNote) });
+    this.save();
+    return { ok: true, id };
+  }
+
+  /** Take a child off the roll. Meals already logged keep their counts. */
+  removeChild(childId) {
+    if (!this.state.children.some((c) => c.id === childId)) return { ok: false, reason: "That child is not on the roll.", field: "childId" };
+    this.state.children = this.state.children.filter((c) => c.id !== childId);
+    this.save();
+    return { ok: true };
+  }
+
+  /**
+   * The month's meal record as CSV, for her own records or to copy onto any sponsor's claim
+   * form: one row per logged meal, then the claim's lines and total. No child's name is in it.
+   *
+   * :param month: YYYY-MM, or "last". Defaults to this month.
+   */
+  monthRecordCsv(month) {
+    const claim = this.getMonthClaim({ month });
+    if (!claim.ok) return claim;
+    const tier = this.state.provider.tier;
+    const cell = (value) => {
+      const text = String(value ?? "");
+      return /[",\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+    };
+    const row = (...values) => values.map(cell).join(",");
+    const meals = this.state.meals
+      .filter((m) => m.date.startsWith(claim.month))
+      .sort((a, b) => a.date.localeCompare(b.date) || MEAL_ORDER.indexOf(a.mealType) - MEAL_ORDER.indexOf(b.mealType));
+    const lines = [
+      row("date", "meal", "foods", "children at the table", "children paid for", "counts", "missing", "rate per child"),
+      ...meals.map((m) => row(
+        m.date,
+        m.mealType,
+        m.items.map((i) => i.name).join("; "),
+        m.childIds.length,
+        m.paidFor.length,
+        m.reimbursable ? "yes" : "no",
+        m.missing.map((part) => part.replace("_", " ")).join("; "),
+        rateFor(RATES, m.mealType, tier).toFixed(2),
+      )),
+      "",
+      row("claim", claim.monthName, "", "", "", "", "", ""),
+      ...claim.lines.map((l) => row("claim line", l.mealType, "", "", l.count, "", "", l.amount.toFixed(2))),
+      row("claim total", "", "", "", "", "", "", claim.total.toFixed(2)),
+      row("source", `${RULES.source} Rates ${RATES.version}. Each child's day counts at most two meals and one snack, or one meal and two snacks, the ones that pay most.`, "", "", "", "", "", ""),
+    ];
+    if (this.hasSampleMeals()) lines.push(row("note", "This record includes the page's sample meals.", "", "", "", "", "", ""));
+    return { ok: true, month: claim.month, csv: `${lines.join("\n")}\n` };
+  }
+
   // Reading -------------------------------------------------------------------------------
 
   mealsOn(date) {

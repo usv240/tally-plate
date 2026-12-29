@@ -49,6 +49,16 @@
 .roll-panel h3 { margin-bottom: 16px; }
 .roll { columns: auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px var(--gap); align-content: start; }
 .roll li { justify-content: flex-start; align-content: start; gap: 4px 16px; }
+.own-home { margin-top: 20px; }
+.own-home summary { cursor: pointer; font-weight: 600; }
+.own-form { display: grid; gap: 8px; margin-top: 14px; justify-items: start; }
+.own-form input:not([type="checkbox"]):not([type="radio"]) { width: 100%; }
+.own-form fieldset { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 6px 0; }
+.own-form fieldset legend { width: 100%; }
+.own-form .choice { font-weight: 400; display: inline-flex; gap: 8px; align-items: center; }
+.own-answer { font-weight: 600; margin: 0; }
+.own-answer:empty { display: none; }
+.roll .remove { min-height: 32px; font-size: var(--step-small); }
 @media (max-width: 900px) { .roll-panel { grid-template-columns: minmax(0, 1fr); } .roll { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); } }
 /* On a phone the answer sits below the foods, so one line of it stays in sight. */
 .plate-line { display: none; }

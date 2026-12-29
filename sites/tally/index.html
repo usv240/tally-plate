@@ -232,6 +232,33 @@
               <h3>Who is here today <span class="tip" data-about="the roll" data-tip="Each child who eats is one paid meal. Untick a child who is away and the amounts change. Infants follow their own rules and are not counted here."></span></h3>
               <p id="roll-summary" role="status"></p>
               <p class="note">Names and birth dates stay in this browser.</p>
+              <details class="own-home" id="own-home">
+                <summary>Use it for your own home</summary>
+                <form id="own-start" class="own-form" novalidate>
+                  <p class="note">Start with an empty roll and log for your own children. The sample home and its meals go. Nothing you add leaves this browser, and no account is needed.</p>
+                  <label for="own-name">Your home's name, if you like</label>
+                  <input id="own-name" maxlength="80" autocomplete="organization">
+                  <fieldset>
+                    <legend>Your tier <span class="tip" data-about="your tier" data-tip="Your sponsor tells you your tier. Tier I is for homes in lower-income areas or run by lower-income providers, and pays more."></span></legend>
+                    <label class="choice"><input type="radio" name="own-tier" value="tier_1" checked> Tier I</label>
+                    <label class="choice"><input type="radio" name="own-tier" value="tier_2"> Tier II</label>
+                  </fieldset>
+                  <button>Start my own home</button>
+                  <p id="own-start-answer" class="own-answer" role="alert"></p>
+                </form>
+                <form id="own-child" class="own-form" novalidate hidden>
+                  <label for="child-name">Child's first name</label>
+                  <input id="child-name" maxlength="40" autocomplete="off">
+                  <label for="child-born">Birth date</label>
+                  <input id="child-born" type="date">
+                  <label for="child-allergies">Allergies, separated by commas</label>
+                  <input id="child-allergies" maxlength="160" autocomplete="off" placeholder="For example: peanut">
+                  <label class="choice"><input type="checkbox" id="child-milk-note"> A written note about milk is on file</label>
+                  <button>Add the child</button>
+                  <p id="own-child-answer" class="own-answer" role="alert"></p>
+                  <button type="button" id="own-back" class="plain">Go back to the demo home</button>
+                </form>
+              </details>
             </div>
             <ul id="roll" class="roll"></ul>
           </div>
@@ -259,6 +286,9 @@
             <p id="month-usage" class="note" hidden></p>
             <p id="sample-note" class="note" hidden>The log includes sample meals for last month and this month, so you can see and file a claim right away.</p>
             <div class="row">
+              <button type="button" id="record-this" class="plain">Download this month's record</button>
+              <button type="button" id="record-last" class="plain">Download last month's record</button>
+              <span class="tip" data-about="the record" data-tip="A CSV file with each logged meal, its foods, how many children it was paid for and why not, then the month's claim. It has no child's name. Keep it, or copy it onto your sponsor's claim form if your sponsor has no agentic site yet."></span>
               <button type="button" id="load-sample" class="plain">Refill the sample meals</button>
               <button type="button" id="reset-all" class="plain">Erase what this page saved</button>
             </div>

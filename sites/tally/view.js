@@ -14,7 +14,7 @@ import { longDate } from "./shared/proposal.mjs";
 import { RATES, RULES } from "./shared/rulebook.mjs";
 import { tallyOf } from "./shared/rules.mjs";
 import { Tour } from "./tour.js";
-import { askAssistant, buildTally, el } from "./ui/ui.js";
+import { askAssistant, buildTally, download, el } from "./ui/ui.js";
 import { Roster } from "./roster.js";
 import { Usage } from "./usage.js";
 
@@ -82,6 +82,11 @@ class View {
     onClick("#add-other", View.onAddOther);
     onClick("#debate-plate", View.onDebate);
     onClick("#load-sample", () => page.loadSampleMonth());
+    onClick("#record-this", () => View.onRecord());
+    onClick("#record-last", () => View.onRecord("last"));
+    onClick("#own-back", View.onBackToDemo);
+    find("#own-start").addEventListener("submit", View.onOwnStart);
+    find("#own-child").addEventListener("submit", View.onOwnChild);
     onClick("#reset-all", View.onReset);
     for (const button of document.querySelectorAll("[data-photo]")) button.addEventListener("click", () => View.onPhoto(button.dataset.photo));
     for (const button of document.querySelectorAll("[data-tray]")) button.addEventListener("click", () => View.onTray(button.dataset.tray));
@@ -397,17 +402,75 @@ class View {
       row.append(input, ` ${label}`);
       return row;
     };
+    const own = page.isOwnHome();
     find("#roll").replaceChildren(...page.roll().map((child) => {
       const age = child.ageGroup === "infant" ? "infant" : `age ${child.ageGroup}`;
       const allergy = child.allergies.length ? `, allergy: ${child.allergies.join(", ")}` : "";
       const row = el("li");
       row.append(tick(`${child.name}, ${age}${allergy}`, child.present, (on) => page.setPresent(child.id, on)));
       if (child.milkNote !== null) row.append(tick("Milk note on file", child.milkNote, (on) => page.setMilkNote(child.id, on)));
+      if (own) {
+        const remove = el("button", "Remove", "quiet remove");
+        remove.type = "button";
+        remove.setAttribute("aria-label", `Remove ${child.name} from the roll`);
+        remove.addEventListener("click", () => page.removeChild(child.id));
+        row.append(remove);
+      }
       return row;
     }));
+    find("#own-start").hidden = own;
+    find("#own-child").hidden = !own;
+    if (own) find("#own-home").open = true;
+    // Her own home is real, but the sponsor on this page is still a demo, so the note stays and says so.
+    const note = find("#demo-note p");
+    View.demoNote ??= [...note.childNodes].map((n) => n.cloneNode(true));
+    if (own) note.textContent = "This is your own home, kept only in this browser. The sponsor on this page is still a demo: to be paid, give your real sponsor the month's record below.";
+    else {
+      note.replaceChildren(...View.demoNote.map((n) => n.cloneNode(true)));
+      say("#provider-name", page.state.provider.name);
+      say("#provider-place", page.state.provider.place);
+    }
     const { children: here, byAgeGroup } = page.getDayState().atTheTable;
     const groups = Object.entries(byAgeGroup).map(([group, n]) => `${n} aged ${group.replace("-", " to ")}`);
     say("#roll-summary", here ? `${here} at the table: ${listed(groups)}.` : "Nobody is signed in.");
+  }
+
+  /** Start the page for her own home, after she says yes. */
+  static onOwnStart(event) {
+    event.preventDefault();
+    const page = App.page;
+    if (!window.confirm("Start your own home? The sample children and meals on this page are erased.")) return;
+    const tier = document.querySelector('input[name="own-tier"]:checked')?.value;
+    const done = page.startOwnHome({ name: find("#own-name").value, tier });
+    say("#own-start-answer", done.ok ? "" : done.reason);
+    if (done.ok) find("#child-name").focus();
+  }
+
+  /** Add one child to her roll. */
+  static onOwnChild(event) {
+    event.preventDefault();
+    const allergies = find("#child-allergies").value.split(",").map((a) => a.trim()).filter(Boolean);
+    const done = App.page.addChild({ name: find("#child-name").value, birthDate: find("#child-born").value, allergies, milkNote: find("#child-milk-note").checked });
+    if (!done.ok) {
+      say("#own-child-answer", done.reason);
+      return;
+    }
+    say("#own-child-answer", "Added. Add the next child, or check a plate.");
+    for (const id of ["#child-name", "#child-born", "#child-allergies"]) find(id).value = "";
+    find("#child-milk-note").checked = false;
+    find("#child-name").focus();
+  }
+
+  static onBackToDemo() {
+    if (!window.confirm("Go back to the demo home? The children and meals you added are erased.")) return;
+    App.page.reset();
+    App.page.loadSampleMonth();
+  }
+
+  /** Save the month's meal record as a CSV file. */
+  static onRecord(month) {
+    const record = App.page.monthRecordCsv(month);
+    if (record.ok) download(`tally-plate-meals-${record.month}.csv`, record.csv, "text/csv");
   }
 
   static drawToday() {
