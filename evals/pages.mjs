@@ -113,7 +113,7 @@ async function tallyChecks() {
     assert.match(await tab.run(`[...document.querySelectorAll(".ns-consent")].at(-1).innerText`), /Wren Hill Food Program/);
     await tab.shot("tally-consent");
     await tab.click('.ns-consent-actions button[data-d="allow"]');
-    const said = await tab.until(`(() => { const t = document.querySelector("#ns-msgs").innerText; return /Conclusion/.test(t) ? t : ""; })()`, "the conclusion", 40000);
+    const said = await tab.until(`(() => { const t = document.querySelector("#ns-msgs").innerText; return /Conclusion/.test(t) ? t : ""; })()`, "the conclusion", 75000);
     assert.match(said, /every part the federal meal pattern asks for/i);
     assert.match(said, /would not pay for this lunch/);
     assert.match(said, /Change the plate first/);

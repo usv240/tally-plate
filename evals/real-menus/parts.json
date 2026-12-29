@@ -1,0 +1,880 @@
+{
+  "about": "The part of a meal for each food in evals/real-menus/menus.csv that the food list does not read by itself, named by a person (the entrant) on 2026-12-29 from USDA's CACFP Crediting Handbook. Where a food could count or not, it is counted, so the share of short meals is a floor. The exceptions are foods USDA names as not creditable: grain-based desserts (granola bars, cereal bars, toaster pastries), sugar and cream cheese. A string is one part. A list is the foods a dish holds, each [name, part]; a part of null means the food list decides, as for beans.",
+  "foods": {
+    "1% milk over 2/whole milk under 2": "milk",
+    "whole / 1% / soy": "milk",
+    "whole/1% unflavored milk 6 oz.": "milk",
+    "graham crackers / teddy grahams": "grain",
+    "cheerios / variety": "grain",
+    "wg rice cakes": "grain",
+    "beef jerky": "meat_alt",
+    "sunbutter": "meat_alt",
+    "granola/cereal bar - (wg)": "none",
+    "brown sugar": "none",
+    "fruit mix": "fruit",
+    "egg omelet": "meat_alt",
+    "hi c salad ½ c.": "fruit",
+    "cheese sammie": [
+      [
+        "cheese",
+        "meat_alt"
+      ],
+      [
+        "bread",
+        "grain"
+      ]
+    ],
+    "yogurt dip": "meat_alt",
+    "granola bars cereal bars or toaster pastries": "none",
+    "garbanzo beans / chick peas": [
+      [
+        "garbanzo beans",
+        null
+      ]
+    ],
+    "beef meatballs": "meat_alt",
+    "pretzel hard": "grain",
+    "meatballs or crumbled veggie patty": "meat_alt",
+    "cheese sauce": "meat_alt",
+    "marinara sauce": "vegetable",
+    "beef taco meat": "meat_alt",
+    "orange fresh 1 ea.": "fruit",
+    "tropical fruit ½ c.": "fruit",
+    "carrots w/ dip": [
+      [
+        "carrots",
+        "vegetable"
+      ]
+    ],
+    "turkey on ww": [
+      [
+        "turkey",
+        "meat_alt"
+      ],
+      [
+        "whole wheat bread",
+        "grain"
+      ]
+    ],
+    "bean dip": [
+      [
+        "beans",
+        null
+      ]
+    ],
+    "summer salad bar": "vegetable",
+    "ham sliders": [
+      [
+        "ham",
+        "meat_alt"
+      ],
+      [
+        "bun",
+        "grain"
+      ]
+    ],
+    "tuna salad in ww pita": [
+      [
+        "tuna salad",
+        "meat_alt"
+      ],
+      [
+        "pita",
+        "grain"
+      ]
+    ],
+    "summer cereal mix": "grain",
+    "pizza roll ups": [
+      [
+        "cheese",
+        "meat_alt"
+      ],
+      [
+        "tortilla",
+        "grain"
+      ]
+    ],
+    "tuna & veggie wrap on ww": [
+      [
+        "tuna",
+        "meat_alt"
+      ],
+      [
+        "vegetables",
+        "vegetable"
+      ],
+      [
+        "whole wheat tortilla",
+        "grain"
+      ]
+    ],
+    "mexican salad": "vegetable",
+    "chicken kabobs": "meat_alt",
+    "turkey subs": [
+      [
+        "turkey",
+        "meat_alt"
+      ],
+      [
+        "bun",
+        "grain"
+      ]
+    ],
+    "pizza dunkers": [
+      [
+        "cheese",
+        "meat_alt"
+      ],
+      [
+        "bread",
+        "grain"
+      ]
+    ],
+    "black bean rainbow wrap": [
+      [
+        "black beans",
+        null
+      ],
+      [
+        "vegetables",
+        "vegetable"
+      ],
+      [
+        "tortilla",
+        "grain"
+      ]
+    ],
+    "tacos supreme in wg shell": [
+      [
+        "ground beef",
+        "meat_alt"
+      ],
+      [
+        "taco shell",
+        "grain"
+      ],
+      [
+        "lettuce",
+        "vegetable"
+      ]
+    ],
+    "ranch bean dip": [
+      [
+        "beans",
+        null
+      ]
+    ],
+    "garden in a ww pita": [
+      [
+        "vegetables",
+        "vegetable"
+      ],
+      [
+        "pita",
+        "grain"
+      ]
+    ],
+    "ham mini subs": [
+      [
+        "ham",
+        "meat_alt"
+      ],
+      [
+        "bun",
+        "grain"
+      ]
+    ],
+    "tuna sammie": [
+      [
+        "tuna",
+        "meat_alt"
+      ],
+      [
+        "bread",
+        "grain"
+      ]
+    ],
+    "sunbutter dip": "meat_alt",
+    "veggin' out": "vegetable",
+    "mexican pinwheels": [
+      [
+        "cheese",
+        "meat_alt"
+      ],
+      [
+        "tortilla",
+        "grain"
+      ]
+    ],
+    "cracker stackers": "grain",
+    "turkey sliders": [
+      [
+        "turkey",
+        "meat_alt"
+      ],
+      [
+        "bun",
+        "grain"
+      ]
+    ],
+    "grahams": "grain",
+    "turkey dogs": "meat_alt",
+    "sunbutter roll up": [
+      [
+        "sunflower butter",
+        "meat_alt"
+      ],
+      [
+        "tortilla",
+        "grain"
+      ]
+    ],
+    "toast with cream-cheese": [
+      [
+        "toast",
+        "grain"
+      ]
+    ],
+    "apple sauce and pancakes": [
+      [
+        "applesauce",
+        "fruit"
+      ],
+      [
+        "pancakes",
+        "grain"
+      ]
+    ],
+    "chicken soup with vegetables": [
+      [
+        "chicken",
+        "meat_alt"
+      ],
+      [
+        "vegetables",
+        "vegetable"
+      ]
+    ],
+    "fruit in jello": "fruit",
+    "beef ground": "meat_alt",
+    "hi ho / ritz crackers": "grain",
+    "chicken breaded": "meat_alt",
+    "great northern beans": [
+      [
+        "beans",
+        null
+      ]
+    ],
+    "honeycombs": "grain",
+    "strawberry yogurt low fat": "meat_alt",
+    "animal cookies / crackers": "grain",
+    "turkey lunchmeat / processed": "meat_alt",
+    "hm wg overnight oats and berries": [
+      [
+        "oats",
+        "grain"
+      ],
+      [
+        "berries",
+        "fruit"
+      ]
+    ],
+    "tomatos and lettuce": "vegetable",
+    "buiscuits": "grain",
+    "ham and cheese kabobs": [
+      [
+        "ham",
+        "meat_alt"
+      ],
+      [
+        "cheese",
+        "meat_alt"
+      ]
+    ],
+    "eggs &fresh pork sausage": [
+      [
+        "eggs",
+        "meat_alt"
+      ],
+      [
+        "sausage",
+        "meat_alt"
+      ]
+    ],
+    "hm chicken nuggets": "meat_alt",
+    "cantalope and rice": [
+      [
+        "cantaloupe",
+        "fruit"
+      ],
+      [
+        "rice",
+        "grain"
+      ]
+    ],
+    "sausage or black bean patty": "meat_alt",
+    "turkey bacon and grape juice": [
+      [
+        "turkey bacon",
+        "meat_alt"
+      ],
+      [
+        "grape juice",
+        "juice"
+      ]
+    ],
+    "spinach salad": "vegetable",
+    "turkey with cheese or veggie and cheese wrap": [
+      [
+        "turkey",
+        "meat_alt"
+      ],
+      [
+        "cheese",
+        "meat_alt"
+      ],
+      [
+        "tortilla",
+        "grain"
+      ]
+    ],
+    "bean soup": [
+      [
+        "beans",
+        null
+      ]
+    ],
+    "gold fish or tortilla chips": "grain",
+    "veggie sausage patty and grape juice": [
+      [
+        "veggie sausage patty",
+        "meat_alt"
+      ],
+      [
+        "grape juice",
+        "juice"
+      ]
+    ],
+    "broccoli carrot mix": "vegetable",
+    "pulled pork or bbq veggie crumble": "meat_alt",
+    "melon salad": "fruit",
+    "veggie refried beans": [
+      [
+        "refried beans",
+        null
+      ]
+    ],
+    "bosco sticks": [
+      [
+        "breadsticks",
+        "grain"
+      ],
+      [
+        "cheese",
+        "meat_alt"
+      ]
+    ],
+    "veggie or pepperoni flat bread pizza": [
+      [
+        "cheese",
+        "meat_alt"
+      ],
+      [
+        "flatbread",
+        "grain"
+      ]
+    ],
+    "ground beef* & sauce": [
+      [
+        "ground beef",
+        "meat_alt"
+      ],
+      [
+        "tomato sauce",
+        "vegetable"
+      ]
+    ],
+    "chicken fingers*": "meat_alt",
+    "whole wheat soft bread stick": "grain",
+    "vegetable lasagna*": [
+      [
+        "cheese",
+        "meat_alt"
+      ],
+      [
+        "vegetables",
+        "vegetable"
+      ],
+      [
+        "pasta",
+        "grain"
+      ]
+    ],
+    "salad mix w/ranch dressing": "vegetable",
+    "salad mix": "vegetable",
+    "honey mustard dressing": "none",
+    "brussel sprouts": "vegetable",
+    "cheese omelet*": "meat_alt",
+    "ground beef* w/sauce": [
+      [
+        "ground beef",
+        "meat_alt"
+      ],
+      [
+        "tomato sauce",
+        "vegetable"
+      ]
+    ],
+    "salad mix with julienne turkey*": [
+      [
+        "salad",
+        "vegetable"
+      ],
+      [
+        "turkey",
+        "meat_alt"
+      ]
+    ],
+    "tropical frozen fruit": "fruit",
+    "pasta goulash (wgr) with ground turkey*": [
+      [
+        "pasta",
+        "grain"
+      ],
+      [
+        "ground turkey",
+        "meat_alt"
+      ]
+    ],
+    "roast beef* au jus": "meat_alt",
+    "grated carrots": "vegetable",
+    "cinnamon grahams": "grain",
+    "egg bake": "meat_alt",
+    "sweet chex": "grain",
+    "salami sandwich": [
+      [
+        "salami",
+        "meat_alt"
+      ],
+      [
+        "bread",
+        "grain"
+      ]
+    ],
+    "ranges": "fruit",
+    "cheese raviole": [
+      [
+        "cheese",
+        "meat_alt"
+      ],
+      [
+        "pasta",
+        "grain"
+      ]
+    ],
+    "rice crispie treat": "none",
+    "ranch mix": "none",
+    "sloppy joes": [
+      [
+        "ground beef",
+        "meat_alt"
+      ],
+      [
+        "bun",
+        "grain"
+      ]
+    ],
+    "grean beans": "vegetable",
+    "crackers w hummus": [
+      [
+        "crackers",
+        "grain"
+      ],
+      [
+        "hummus",
+        null
+      ]
+    ],
+    "swedish meatball": "meat_alt",
+    "cinnamon crisps": "grain",
+    "chicken nugget": "meat_alt",
+    "vegetable medoly": "vegetable",
+    "nutrigrain bars": "none",
+    "egg patty & turkey sausage patty": [
+      [
+        "egg",
+        "meat_alt"
+      ],
+      [
+        "turkey sausage",
+        "meat_alt"
+      ]
+    ],
+    "beef crumbles": "meat_alt",
+    "tossed salad w/ fat free ranch": "vegetable",
+    "fruit bowl": "fruit",
+    "soft pretzel rods": "grain",
+    "chili beans w/ ground beef & shredded cheese": [
+      [
+        "ground beef",
+        "meat_alt"
+      ],
+      [
+        "beans",
+        null
+      ],
+      [
+        "cheese",
+        "meat_alt"
+      ]
+    ],
+    "whole grain burritos w/ egg cheese & turkey sausage rice (wgr)": [
+      [
+        "tortilla",
+        "grain"
+      ],
+      [
+        "egg",
+        "meat_alt"
+      ],
+      [
+        "cheese",
+        "meat_alt"
+      ],
+      [
+        "rice",
+        "grain"
+      ]
+    ],
+    "teriyaki sauce": "none",
+    "vegetable soup": "vegetable",
+    "cabbage soup": "vegetable",
+    "chicken meatballs": "meat_alt",
+    "barley soup": "grain",
+    "elbow macaroni": "grain",
+    "chicken soup": "meat_alt",
+    "split pea soup": [
+      [
+        "split peas",
+        null
+      ]
+    ],
+    "chicken fingers": "meat_alt",
+    "oatmeal with cinnamon": "grain",
+    "wgr pasta salad with chickpeas and cherry tomatoes": [
+      [
+        "pasta",
+        "grain"
+      ],
+      [
+        "chickpeas",
+        null
+      ],
+      [
+        "cherry tomatoes",
+        "vegetable"
+      ]
+    ],
+    "wgr mac and cheese": [
+      [
+        "macaroni",
+        "grain"
+      ],
+      [
+        "cheese",
+        "meat_alt"
+      ]
+    ],
+    "mini turkey sliders on wgr roll": [
+      [
+        "turkey",
+        "meat_alt"
+      ],
+      [
+        "roll",
+        "grain"
+      ]
+    ],
+    "pickles": "vegetable",
+    "(avocado for toddlers)": "vegetable",
+    "sweet & sour meatballs": "meat_alt",
+    "cantaloup (1/2 cup each)": "fruit",
+    "cheddar & pretzel goldfish mix (1/2 cup each)": "grain",
+    "cantaloup": "fruit",
+    "tropical fruit (1/2 cup each)": "fruit",
+    "pancakes on a stick (1 each)": [
+      [
+        "pancakes",
+        "grain"
+      ],
+      [
+        "sausage",
+        "meat_alt"
+      ]
+    ],
+    "wg bosco sticks": [
+      [
+        "breadsticks",
+        "grain"
+      ],
+      [
+        "cheese",
+        "meat_alt"
+      ]
+    ],
+    "turkey sausage 1 ea.": "meat_alt",
+    "wg cheerios ½ c.": "grain",
+    "beef chili & beans ½ c.": [
+      [
+        "ground beef",
+        "meat_alt"
+      ],
+      [
+        "beans",
+        null
+      ]
+    ],
+    "graham crackers 1 sheet": "grain",
+    "chicken meatballs 3 ea. w/ gravy 1 oz.": "meat_alt",
+    "wg brd. chk patty 1 ea. on ww bun 1 ea.": [
+      [
+        "chicken patty",
+        "meat_alt"
+      ],
+      [
+        "bun",
+        "grain"
+      ]
+    ],
+    "beef mtloaf w/ gravy 1 ea.": "meat_alt",
+    "wg bean & cheese burrito 1 ea.": [
+      [
+        "beans",
+        null
+      ],
+      [
+        "cheese",
+        "meat_alt"
+      ],
+      [
+        "tortilla",
+        "grain"
+      ]
+    ],
+    "baby carrots 2.6 oz pkt": "vegetable",
+    "wg cheese lasagna 4.3 oz. ea.": [
+      [
+        "cheese",
+        "meat_alt"
+      ],
+      [
+        "pasta",
+        "grain"
+      ]
+    ],
+    "apple fresh 1 ea.": "fruit",
+    "bbq pork rib-b-q sand. on ww bun 1 ea.": [
+      [
+        "pork",
+        "meat_alt"
+      ],
+      [
+        "bun",
+        "grain"
+      ]
+    ],
+    "beef salisbury steak 1 ea. w/ gravy 1 oz.": "meat_alt",
+    "baby carrots 2.6 oz. pkt.": "vegetable",
+    "canned mandarin": "fruit",
+    "sport bites*": "none",
+    "scrambled or hard-boiled egg (lightly salted)": "meat_alt",
+    "albondigas soup* with carrots & potatoes": [
+      [
+        "meatballs",
+        "meat_alt"
+      ],
+      [
+        "carrots",
+        "vegetable"
+      ],
+      [
+        "potatoes",
+        "vegetable"
+      ]
+    ],
+    "turkey sausage patty*": "meat_alt",
+    "beef fajitas*": [
+      [
+        "beef",
+        "meat_alt"
+      ],
+      [
+        "peppers",
+        "vegetable"
+      ]
+    ],
+    "seasoned pinto beans": [
+      [
+        "pinto beans",
+        null
+      ]
+    ],
+    "hard-boiled egg (lightly salted)": "meat_alt",
+    "homemade oatmeal muffin squares": "grain",
+    "minestrone soup (pasta butternut squash zucchini)": [
+      [
+        "pasta",
+        "grain"
+      ],
+      [
+        "butternut squash",
+        "vegetable"
+      ],
+      [
+        "zucchini",
+        "vegetable"
+      ]
+    ],
+    "hardboiled egg": "meat_alt",
+    "meatball stroganoff (chicken & beef meatballs egg noodles cream sauce)": [
+      [
+        "meatballs",
+        "meat_alt"
+      ],
+      [
+        "noodles",
+        "grain"
+      ]
+    ],
+    "broccoli w/ dip": [
+      [
+        "broccoli",
+        "vegetable"
+      ]
+    ],
+    "tropical fruit": "fruit",
+    "wg waffle": "grain",
+    "turkey sausage": "meat_alt",
+    "*vegetable lasagna": [
+      [
+        "cheese",
+        "meat_alt"
+      ],
+      [
+        "vegetables",
+        "vegetable"
+      ],
+      [
+        "pasta",
+        "grain"
+      ]
+    ],
+    "wg cheerios": "grain",
+    "pork tenderloin": "meat_alt",
+    "egg and cheese biscuit": [
+      [
+        "egg",
+        "meat_alt"
+      ],
+      [
+        "cheese",
+        "meat_alt"
+      ],
+      [
+        "biscuit",
+        "grain"
+      ]
+    ],
+    "strawberry slices": "fruit",
+    "mixed greens salad (spinach romaine tomato cucumber)": "vegetable",
+    "italian dressing": "none",
+    "cottage cheese ranch dip": "meat_alt",
+    "pretzel rods": "grain",
+    "wheat chex®": "grain",
+    "barley casserole": "grain",
+    "roasted sweet potato hash": "vegetable",
+    "tofu bean chili": [
+      [
+        "tofu",
+        "meat_alt"
+      ],
+      [
+        "beans",
+        null
+      ]
+    ],
+    "sautéed carrots": "vegetable",
+    "toasted oats": "grain",
+    "triscuits®": "grain",
+    "morningstar® garden veggie patty on whole-wheat bun": [
+      [
+        "veggie patty",
+        "meat_alt"
+      ],
+      [
+        "bun",
+        "grain"
+      ]
+    ],
+    "egg salad on whole-grain wrap": [
+      [
+        "egg salad",
+        "meat_alt"
+      ],
+      [
+        "tortilla",
+        "grain"
+      ]
+    ],
+    "tomato cucumber salad": "vegetable",
+    "baked haddock": "meat_alt",
+    "carrot-raisin salad": [
+      [
+        "carrots",
+        "vegetable"
+      ],
+      [
+        "raisins",
+        "fruit"
+      ]
+    ],
+    "chicken stir fry with snow peas and red peppers": [
+      [
+        "chicken",
+        "meat_alt"
+      ],
+      [
+        "snow peas",
+        "vegetable"
+      ],
+      [
+        "red pepper",
+        "vegetable"
+      ]
+    ],
+    "bean & vegetable soup": [
+      [
+        "beans",
+        null
+      ],
+      [
+        "vegetables",
+        "vegetable"
+      ]
+    ],
+    "bran cereal flakes": "grain",
+    "teriyaki chicken stir-fry": [
+      [
+        "chicken",
+        "meat_alt"
+      ],
+      [
+        "vegetables",
+        "vegetable"
+      ]
+    ],
+    "red pepper and cabbage": "vegetable",
+    "cinnamon applesauce": "fruit",
+    "yogurt dill dip": "meat_alt"
+  }
+}

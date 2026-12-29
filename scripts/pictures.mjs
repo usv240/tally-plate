@@ -105,6 +105,14 @@ const PICTURES = {
     await tab.see("#menu");
     await save(tab, "coming-rules");
   },
+  "real-menus": async () => {
+    const tab = await open(TALLY);
+    await tab.until(`!!document.querySelector("#real-menus")`, "the real menus");
+    await tab.run(`document.documentElement.style.scrollBehavior = "auto"; document.querySelectorAll(".rise").forEach((e) => e.classList.add("in"));
+      scrollTo(0, document.querySelector("#real-menus").getBoundingClientRect().top + scrollY - 120)`);
+    await sleep(1200);
+    await save(tab, "real-menus");
+  },
   "own-home": async () => {
     const tab = await open(TALLY);
     await tab.until(`!!document.querySelector("#own-start") && document.querySelectorAll("#roll li").length > 0`, "the roll");

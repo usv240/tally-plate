@@ -43,7 +43,9 @@ export const FOODS = {
     pretzels, pumpkin bread, quinoa, rice, rice cake, rice cakes, roll, rolls, saltines, spaghetti, stuffing,
     taco shell, taco shells, toast, tortilla, tortilla chips, tortillas, waffle, waffles, wheat berries,
     whole grain bread, whole grain crackers, whole grain pasta, whole wheat bread, whole wheat crackers,
-    whole wheat pasta, whole wheat toast, whole wheat tortilla, wild rice, ziti, zucchini bread`),
+    whole wheat pasta, whole wheat toast, whole wheat tortilla, wild rice, ziti, zucchini bread,
+    cheerios, corn flakes, cornflakes, rice krispies, rice crispies, crispix, raisin bran, bran flakes, oat o's, chex, kix,
+    dinner roll, dinner rolls, whole wheat roll, whole wheat dinner roll`),
   meat_alt: list(`almond butter, almonds, beef, beef patty, canadian bacon, cashew butter, cashews, catfish, cheddar, cheese,
     cheese stick, cheese sticks, chicken, chicken nuggets, chicken patty, chicken salad, chicken strips,
     chicken tenders, cod, cottage cheese, crab, deli ham, deli turkey, egg, egg salad, eggs, fish, fish sticks,
@@ -135,10 +137,11 @@ const HEADS = new Set(list(`apples, bagel, bagels, beef, berries, biscuits, brea
 export const HOW = new Set(list(`a, an, the, some, of, cup, cups, glass, bowl, side, serving, slice, slices, piece, pieces, fresh, frozen, canned, dried, raw, cooked, baked, boiled, hard, soft,
   grilled, roasted, roast, steamed, sauteed, shredded, sliced, diced, chopped, cubed, cut, ground, lean, plain,
   unsweetened, sweetened, warm, hot, cold, small, large, mini, baby, organic, homemade, leftover, ripe, peeled,
-  seedless, boneless, skinless, breaded, scrambled, mashed, pulled, crispy, buttered, whole, green, red, yellow, white`));
+  seedless, boneless, skinless, breaded, scrambled, mashed, pulled, crispy, buttered, whole, green, red, yellow, white,
+  1%, 2%, low-fat, lowfat, fat-free, nonfat, skim, reduced-fat, unflavored, seasonal`));
 export const CUTS = new Set(list(`slices, slice, pieces, chunks, cubes, wedges, halves, bites, rounds, strips, florets,
   breast, breasts, thigh, thighs, leg, legs, drumstick, drumsticks, patty, patties, fillet, fillets, spears,
-  half, quarters, kernels, leaves, balls`));
+  half, quarters, kernels, leaves, balls, tidbits, coins, sticks, stick`));
 
 // A name with one of these is not the food its last word says it is.
 export const NOT_REALLY = /\b(no|not|without|vegan|imitation|plant-based|dairy-free|meatless|pretend|flavored|pot pie|shepherd's|crab cake|fish cake|jelly beans?|(coconut|almond|oat|cashew) yogurt)\b/;
@@ -148,11 +151,18 @@ for (const [component, names] of Object.entries(FOODS)) for (const name of names
 for (const name of LEGUMES) known.set(name, ["meat_alt", "vegetable"]);
 const dishes = new Map(Object.entries(DISHES));
 
+// Menus print a serving beside the food ("diced peaches \u00bd c.", "dinner roll 1 ea.") and shorten
+// words ("WW", "WG", "veg"). Both are read as the food.
+const MEASURE = /\s*[\d\u00bd\u00bc\u00be\u2153\u2154\u215b]+(?:[./\u2044]\d+)?\s*(?:c|cups?|oz|ounces?|ea|each|sl|pkts?|tbsp|tsp|pcs?)\.?(?=\s|$)/g;
+const SHORT = [[/\bww\b/g, "whole wheat"], [/\bwgr?\b/g, "whole grain"], [/\bchz\b/g, "cheese"], [/\bbrd\b/g, "bread"], [/\bveg\b\.?/g, "vegetables"], [/\buf\b/g, "unflavored"]];
+const unshorten = (text) => SHORT.reduce((said, [from, to]) => said.replace(from, to), text);
+
 /** A name in lower case, without a note in brackets, a count or a measure. */
-const tidy = (name) => String(name ?? "")
+const tidy = (name) => unshorten(String(name ?? "")
   .toLowerCase()
   .replaceAll("\u2019", "'")
   .replace(/\([^)]*\)/g, " ")
+  .replace(MEASURE, " "))
   .replace(/\bw\//g, "with ")
   .replace(/[^a-z0-9%&' -]+/g, " ")
   .replace(/^\s*\d+(?:[./ ]\d+)*(?!%)\b/, " ")
@@ -178,6 +188,22 @@ const entry = (name) => (known.has(name) ? [food(name)] : dishes.has(name) ? dis
  * :return: [{name, components}], or null when the name is not on the list.
  */
 export function foodsIn(name) {
+  // "Graham crackers / teddy grahams" or "1% or fat-free milk": either one is served, so the name
+  // counts as the first when every choice reads as one food of the same part. A choice of a
+  // single word, such as "1%", is read with the last word of the choice after it.
+  const choices = String(name ?? "")
+    .replace(/\([^)]*\)/g, " ")
+    .replace(/\bw\//gi, "with ")
+    .replace(/(\d)\s*\/\s*(\d)/g, "$1⁄$2")
+    .split(/\s*\/\s*|\s+or\s+/i)
+    .map((c) => c.trim())
+    .filter(Boolean);
+  if (choices.length > 1) {
+    const tail = choices.at(-1).split(/\s+/).at(-1);
+    const each = choices.map((c) => foodsIn(c) ?? (/\s/.test(c) ? null : foodsIn(`${c} ${tail}`)));
+    const part = each[0]?.length === 1 ? each[0][0].components[0] : null;
+    return part && each.every((f) => f?.length === 1 && f[0].components[0] === part) ? each[0] : null;
+  }
   const said = tidy(name);
   if (!said || said.length > 120) return null;
   const read = readings(said);

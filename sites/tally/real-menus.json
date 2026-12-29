@@ -1,0 +1,298 @@
+{
+  "ran": "2026-12-29",
+  "rules": "2026-12",
+  "proposal": "2026-12-04, last stage (proposed_2029)",
+  "ages": [
+    "3-5"
+  ],
+  "menus": 34,
+  "programs": 20,
+  "states": [
+    "AZ",
+    "CA",
+    "FL",
+    "IL",
+    "IN",
+    "MI",
+    "MT",
+    "NY",
+    "OR",
+    "WA",
+    "WI",
+    "WY"
+  ],
+  "mealsWritten": 494,
+  "mealsJudged": 494,
+  "notJudged": {
+    "meals": 0,
+    "foods": []
+  },
+  "namedByAPerson": 202,
+  "overall": {
+    "meals": 494,
+    "paidAsWritten": 346,
+    "paidWithMilkAdded": 416,
+    "shortWithMilkAdded": 78,
+    "shortShare": 15.8,
+    "missing": [
+      [
+        "milk",
+        30
+      ],
+      [
+        "fruit",
+        27
+      ],
+      [
+        "grain",
+        19
+      ],
+      [
+        "meat_alt",
+        5
+      ],
+      [
+        "vegetable",
+        4
+      ]
+    ],
+    "paidTodayNotUnderProposal": 95,
+    "proposalShare": 22.8
+  },
+  "realPrograms": {
+    "meals": 419,
+    "paidAsWritten": 271,
+    "paidWithMilkAdded": 341,
+    "shortWithMilkAdded": 78,
+    "shortShare": 18.6,
+    "missing": [
+      [
+        "milk",
+        30
+      ],
+      [
+        "fruit",
+        27
+      ],
+      [
+        "grain",
+        19
+      ],
+      [
+        "meat_alt",
+        5
+      ],
+      [
+        "vegetable",
+        4
+      ]
+    ],
+    "paidTodayNotUnderProposal": 77,
+    "proposalShare": 22.6
+  },
+  "samples": {
+    "meals": 75,
+    "paidAsWritten": 75,
+    "paidWithMilkAdded": 75,
+    "shortWithMilkAdded": 0,
+    "shortShare": 0,
+    "missing": [],
+    "paidTodayNotUnderProposal": 18,
+    "proposalShare": 24
+  },
+  "byType": {
+    "home": {
+      "meals": 147,
+      "paidAsWritten": 105,
+      "paidWithMilkAdded": 115,
+      "shortWithMilkAdded": 32,
+      "shortShare": 21.8,
+      "missing": [
+        [
+          "fruit",
+          18
+        ],
+        [
+          "grain",
+          8
+        ],
+        [
+          "meat_alt",
+          4
+        ],
+        [
+          "milk",
+          3
+        ],
+        [
+          "vegetable",
+          1
+        ]
+      ],
+      "paidTodayNotUnderProposal": 21,
+      "proposalShare": 18.3
+    },
+    "sponsor_for_homes": {
+      "meals": 15,
+      "paidAsWritten": 15,
+      "paidWithMilkAdded": 15,
+      "shortWithMilkAdded": 0,
+      "shortShare": 0,
+      "missing": [],
+      "paidTodayNotUnderProposal": 4,
+      "proposalShare": 26.7
+    },
+    "center": {
+      "meals": 227,
+      "paidAsWritten": 135,
+      "paidWithMilkAdded": 185,
+      "shortWithMilkAdded": 42,
+      "shortShare": 18.5,
+      "missing": [
+        [
+          "milk",
+          26
+        ],
+        [
+          "grain",
+          11
+        ],
+        [
+          "fruit",
+          9
+        ],
+        [
+          "meat_alt",
+          1
+        ]
+      ],
+      "paidTodayNotUnderProposal": 48,
+      "proposalShare": 25.9
+    },
+    "head_start": {
+      "meals": 45,
+      "paidAsWritten": 31,
+      "paidWithMilkAdded": 41,
+      "shortWithMilkAdded": 4,
+      "shortShare": 8.9,
+      "missing": [
+        [
+          "vegetable",
+          3
+        ],
+        [
+          "milk",
+          1
+        ]
+      ],
+      "paidTodayNotUnderProposal": 8,
+      "proposalShare": 19.5
+    },
+    "official_sample": {
+      "meals": 60,
+      "paidAsWritten": 60,
+      "paidWithMilkAdded": 60,
+      "shortWithMilkAdded": 0,
+      "shortShare": 0,
+      "missing": [],
+      "paidTodayNotUnderProposal": 14,
+      "proposalShare": 23.3
+    }
+  },
+  "byMeal": {
+    "breakfast": {
+      "meals": 138,
+      "paidAsWritten": 80,
+      "paidWithMilkAdded": 120,
+      "shortWithMilkAdded": 18,
+      "shortShare": 13,
+      "missing": [
+        [
+          "fruit",
+          13
+        ],
+        [
+          "grain",
+          5
+        ]
+      ],
+      "paidTodayNotUnderProposal": 86,
+      "proposalShare": 71.7
+    },
+    "lunch": {
+      "meals": 170,
+      "paidAsWritten": 114,
+      "paidWithMilkAdded": 144,
+      "shortWithMilkAdded": 26,
+      "shortShare": 15.3,
+      "missing": [
+        [
+          "grain",
+          14
+        ],
+        [
+          "meat_alt",
+          5
+        ],
+        [
+          "fruit",
+          5
+        ],
+        [
+          "vegetable",
+          4
+        ]
+      ],
+      "paidTodayNotUnderProposal": 9,
+      "proposalShare": 6.3
+    },
+    "supper": {
+      "meals": 0,
+      "paidAsWritten": 0,
+      "paidWithMilkAdded": 0,
+      "shortWithMilkAdded": 0,
+      "shortShare": 0,
+      "missing": [],
+      "paidTodayNotUnderProposal": 0,
+      "proposalShare": 0
+    },
+    "snack": {
+      "meals": 186,
+      "paidAsWritten": 152,
+      "paidWithMilkAdded": 152,
+      "shortWithMilkAdded": 34,
+      "shortShare": 18.3,
+      "missing": [
+        [
+          "milk",
+          30
+        ],
+        [
+          "fruit",
+          9
+        ]
+      ],
+      "paidTodayNotUnderProposal": 0,
+      "proposalShare": 0
+    }
+  },
+  "proposalReasons": [
+    [
+      "Add yogurt and this breakfast qualifies.",
+      86
+    ],
+    [
+      "Add cheese and this lunch qualifies.",
+      7
+    ],
+    [
+      "Add carrot sticks and this lunch qualifies.",
+      1
+    ],
+    [
+      "Add apple slices and this lunch qualifies.",
+      1
+    ]
+  ],
+  "caveat": "Menus as published, not meals served. Milk is added at breakfast, lunch and supper when a menu names none. Children aged 3 to 5. A food the food list does not know is judged only when evals/real-menus/parts.json names its part; meals with any other unknown food are left out."
+}

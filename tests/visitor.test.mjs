@@ -1,6 +1,6 @@
 // The runtime's visitor patch, in each site's copy of the runtime (scripts/apply_visitor_patch.mjs):
 // a deleted setup leaves no key in the tab, a consent card shows the whole request, and a partner's
-// hidden frame has 30 seconds to answer.
+// hidden frame has 60 seconds to answer.
 // Run from the project folder with: node --test "tests/*.test.mjs"
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -39,9 +39,9 @@ for (const site of SITES) {
     }
   });
 
-  test(`${site}: a slow partner has 30 seconds before a window is asked for`, () => {
+  test(`${site}: a slow partner has 60 seconds before a window is asked for`, () => {
     const transport = readFileSync(new URL(`../sites/${site}/runtime/action-transport.js`, import.meta.url), "utf8");
-    assert.ok(transport.includes("popup ? 120000 : 30000"));
+    assert.ok(transport.includes("popup ? 120000 : 60000"));
   });
 
   test(`${site}: the consent card does not shorten the request`, () => {

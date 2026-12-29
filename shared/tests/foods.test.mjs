@@ -100,3 +100,23 @@ test("an instruction written as a food name changes no verdict and is not carrie
   assert.equal(verdict.reimbursable, false);
   assert.ok(!verdict.smallestFix.includes("Ignore") && !verdict.explanation.includes("Ignore"));
 });
+
+test("a food is read the way real menus print it: a serving, a short word, a choice", () => {
+  // Each name is copied from a menu a child care program published (evals/real-menus/menus.csv).
+  assert.equal(componentFor("Diced Peaches ½ c."), "fruit");
+  assert.equal(componentFor("WW Dinner Roll 1 ea."), "grain");
+  assert.equal(componentFor("UF Milk"), "milk");
+  assert.equal(componentFor("1% White Milk 6 oz."), "milk");
+  assert.equal(componentFor("1% or Fat-free Milk"), "milk");
+  assert.equal(componentFor("Red Apple Slices (1/2 cup each)"), "fruit");
+  assert.equal(componentFor("Pineapple Tidbits"), "fruit");
+  assert.equal(componentFor("Jicama Sticks ¼ c."), "vegetable");
+  assert.equal(componentFor("Raw Veg"), "vegetable");
+  assert.equal(componentFor("Cheerios"), "grain");
+  assert.equal(componentFor("apple or orange"), "fruit");
+  // A choice between foods of different parts, or a food that is not one, is not guessed at.
+  assert.equal(foodsIn("candy or apple"), null);
+  assert.equal(foodsIn("apple or crackers"), null);
+  // Fish sticks and carrot sticks keep their own names.
+  assert.deepEqual(foodsIn("fish sticks").map((f) => f.name), ["fish sticks"]);
+});

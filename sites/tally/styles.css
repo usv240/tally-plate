@@ -17,6 +17,11 @@
 .study .gate > i::before { transition-delay: calc(var(--at, 0) * 16ms); }
 .study-words { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 16px var(--gap); }
 .study-words p:not(.source) { margin-bottom: 0.7em; }
+.real-menus h3 { margin-bottom: clamp(20px, 2.4vw, 32px); }
+.figures { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px var(--gap); margin: 0 0 20px; }
+.figures dt { font-size: var(--step-head); font-weight: 700; line-height: 1; margin-bottom: 12px; }
+.figures dd { margin: 0; max-width: 34ch; }
+@media (max-width: 900px) { .figures { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 1100px) { .study .gates { grid-template-columns: repeat(10, minmax(0, 1fr)); } }
 @media (max-width: 640px) {
   .study .gates { grid-template-columns: repeat(5, minmax(0, 1fr)); }
