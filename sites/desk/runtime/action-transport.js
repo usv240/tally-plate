@@ -113,7 +113,10 @@ export class ActionBridgeClient {
       if (popup) { peer = await openActionWindow(this.url, signal, this.brand); this.popup = peer; }
       else {
         this.frame = document.createElement("iframe");
-        this.frame.hidden = true; this.frame.title = "Site action bridge";
+        // Rendered but out of sight: Chrome throttles a display:none cross-origin frame, and its
+        // timers and replies can then be held back for tens of seconds.
+        this.frame.style.cssText = "position:fixed;left:-10px;top:0;width:1px;height:1px;border:0;opacity:0;pointer-events:none";
+        this.frame.setAttribute("aria-hidden", "true"); this.frame.tabIndex = -1; this.frame.title = "Site action bridge";
         this.frame.sandbox = "allow-scripts allow-same-origin";
         this.frame.src = this.url; document.body.append(this.frame); peer = this.frame.contentWindow;
       }
