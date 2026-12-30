@@ -82,7 +82,7 @@ test("the new site's rules decide: its own foods are set aside, and juice is not
   const shared = [];
   registerActions({ register: (action) => shared.push(action) });
   assert.deepEqual(shared.map((action) => action.name).sort(), ["file_claim", "get_claim_policy", "precheck_meal"]);
-  for (const action of shared) assert.deepEqual(action.callerOrigins, ["http://127.0.0.1:8083"]);
+  for (const action of shared) assert.deepEqual(action.callerOrigins, action.effect === "read" ? ["*"] : ["http://127.0.0.1:8083"], action.name);
   // The organizers' own builder finds the network and the manifest in step with each other.
   const builder = fileURLToPath(new URL("../../../vendor/agentic-web/skills/agentify-website/scripts/build_network.mjs", import.meta.url));
   const said = execFileSync(process.execPath, [builder, join(out, "sponsor_desk.hocon"), "--manifest", join(out, "agent-manifest.json"), "--check"], { encoding: "utf8" });

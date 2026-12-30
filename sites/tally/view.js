@@ -13,6 +13,7 @@ import { SponsorView } from "./sponsor-view.js";
 import { longDate } from "./shared/proposal.mjs";
 import { RATES, RULES } from "./shared/rulebook.mjs";
 import { tallyOf } from "./shared/rules.mjs";
+import { deadlineCalendar } from "./shared/ics.mjs";
 import { Tour } from "./tour.js";
 import { askAssistant, buildTally, download, el } from "./ui/ui.js";
 import { Roster } from "./roster.js";
@@ -82,6 +83,7 @@ class View {
     onClick("#add-other", View.onAddOther);
     onClick("#debate-plate", View.onDebate);
     onClick("#load-sample", () => page.loadSampleMonth());
+    onClick("#claim-calendar", View.onClaimCalendar);
     onClick("#record-this", () => View.onRecord());
     onClick("#record-last", () => View.onRecord("last"));
     onClick("#own-back", View.onBackToDemo);
@@ -467,6 +469,31 @@ class View {
     App.page.loadSampleMonth();
   }
 
+  /**
+   * The due date of last month's claim as a calendar file, by the demo sponsor's published rule:
+   * a month's claim is due by the last day of the month after it. Another sponsor may differ, so
+   * the note beside the button says whose rule it is.
+   */
+  static claimDue() {
+    const page = App.page;
+    const claim = page.getMonthClaim({ month: "last" });
+    const [y, m] = page.today().split("-").map(Number);
+    const due = new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10);
+    return { claim, due };
+  }
+
+  static onClaimCalendar() {
+    const { claim, due } = View.claimDue();
+    const sponsor = App.page.sponsor?.name ?? "your sponsor";
+    const text = deadlineCalendar({
+      date: due,
+      title: `File the ${claim.monthName} food program claim`,
+      details: `Tally Plate has the ${claim.monthName} claim ready. Open it, check the counts and file it with ${sponsor}. This date follows Wren Hill Food Program's rule: a month's claim is due by the last day of the month after it.`,
+      uid: `tally-plate-claim-${claim.month}@tally-plate`,
+    });
+    download(`claim-due-${claim.month}.ics`, text, "text/calendar");
+  }
+
   /** Save the month's meal record as a CSV file. */
   static onRecord(month) {
     const record = App.page.monthRecordCsv(month);
@@ -519,6 +546,8 @@ class View {
     const page = App.page;
     const claim = page.getMonthClaim();
     View.drawDays(page);
+    const { claim: dueClaim, due } = View.claimDue();
+    say("#claim-calendar-note", `Due ${longDate(due)} for ${dueClaim.monthName}, by Wren Hill's rule. Another sponsor's date may differ.`);
     find("#month-lines").replaceChildren(...claim.lines.map((line) => {
       const row = el("tr");
       const name = el("th", capital(line.mealType));

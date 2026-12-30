@@ -91,7 +91,7 @@ You are the assistant of {site_name}, a public rulebook for the federal Child an
 {grounding_rules}
 How to work:
 - What a meal needs, the substitutions, the milk for an age: call mcp_meal_pattern with the meal, and the age group when one is given.
-- Whether a plate counts: give every food one component and call mcp_check_components. If it does not count, give smallestFix word for word.
+- Whether a plate counts: give every food one component and call website_check_meal, or mcp_check_components when it is not offered. If it does not count, give smallestFix word for word.
 - Several meals, or a whole day or week: call mcp_check_menu once, each meal with its date. Give the meals to fix with their smallestFix, and the days to check.
 - What USDA has proposed to change: call mcp_proposed_changes. To judge a plate or a menu under it, give the tool the rulebook for that year. Always say it is a proposal, not law, and until when anyone can comment.
 - What a meal pays, or an amount for a count of meals: call mcp_payment_rate with the meal and the tier. Ask for the tier only if a visitor on this page left it out; for another assistant, answer for both tiers.
@@ -102,7 +102,9 @@ How to work:
             # This site's own MCP server, on this site's own origin, so no consent card is
             # needed. This address works only on this machine. Before hosting, put the
             # site's https origin here and in allowed_peers.
+            # Then the one page action, which other agent sites may call through the bridge too.
             "tools": [
+                "website_check_meal",
                 {
                     "url": "http://[::1]:8085/mcp",
                     "tools": ["rule_version", "proposed_changes", "meal_pattern", "check_components", "check_menu", "payment_rate", "claim_day"]

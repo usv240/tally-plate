@@ -36,6 +36,8 @@ async function tallyChecks() {
   });
   await check("A first visit starts with sample meals and a claim ready to file.", async () => {
     assert.match(await tab.text("#file-status"), /\$\d+\.\d{2}, ready to file/);
+    // The claim's due date, ready for her calendar, says whose rule set it.
+    assert.match(await tab.text("#claim-calendar-note"), /^Due \w+ \d+, \d{4} for \w+ \d{4}, by Wren Hill's rule/);
     const [days, meals] = await tab.run(`[document.querySelectorAll("#month-days .day").length, document.querySelectorAll("#month-days i").length]`);
     assert.ok(days >= 28 && meals > 0, `The month's chart has ${days} days and ${meals} meals.`);
     // Before any question the list of agents is whole and none is marked.

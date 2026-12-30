@@ -22,7 +22,7 @@ Any web host for plain files works, and each of these has a free plan:
 
 ## Connect it to Tally Plate
 
-Open http://127.0.0.1:8083/, go to "Connect your sponsor", and paste this site's address. From then on the provider's assistant asks Green Gate, and claims open in your window. Only Tally Plate's address may call this site: it is named in `bridge/bridge-actions.js` and `bridge/claim-window.js`.
+Open http://127.0.0.1:8083/, go to "Connect your sponsor", and paste this site's address. From then on the provider's assistant asks Green Gate, and claims open in your window. Any agent site may read its public policy and pre-check a meal. Only Tally Plate's address may file a claim: it is named in `bridge/claim-window.js`.
 
 ## Before it takes real claims
 

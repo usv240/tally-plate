@@ -237,7 +237,7 @@ Then build it again with its address (\`--origin\`, or the address field on the 
 `}
 ## Connect it to Tally Plate
 
-Open ${tally}, go to "Connect your sponsor", and paste this site's address. From then on the provider's assistant asks ${short}, and claims open in your window. Only Tally Plate's address may call this site: it is named in \`bridge/bridge-actions.js\` and \`bridge/claim-window.js\`.
+Open ${tally}, go to "Connect your sponsor", and paste this site's address. From then on the provider's assistant asks ${short}, and claims open in your window. Any agent site may read its public policy and pre-check a meal. Only Tally Plate's address may file a claim: it is named in \`bridge/claim-window.js\`.
 
 ## Before it takes real claims
 

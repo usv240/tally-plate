@@ -378,12 +378,15 @@ test("the page's assistant gets the two reads and cannot file a claim", () => {
   }
 });
 
-test("the bridge shares exactly the tools in the manifest, with the provider's site only", () => {
+test("the bridge shares exactly the tools in the manifest: public reads with every site, the claim with the provider's site only", () => {
   assert.deepEqual(bridge.map((a) => a.name).sort(), [...manifest.actions.agentTools].sort());
   for (const a of bridge) {
     assert.equal(a.availability, "bridge");
-    assert.deepEqual(a.callerOrigins, [TALLY], `${a.name} must list exact origins`);
-    assert.ok(!a.callerOrigins.includes("*"));
+    if (a.effect === "read") assert.deepEqual(a.callerOrigins, ["*"], a.name);
+    else {
+      assert.deepEqual(a.callerOrigins, [TALLY], `${a.name} must list exact origins`);
+      assert.ok(!a.callerOrigins.includes("*"));
+    }
     assert.doesNotThrow(() => checkSchema(a.inputSchema));
   }
 });

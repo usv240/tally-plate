@@ -53,7 +53,7 @@ test("the sponsor shares its actions with the provider's https address only, and
   const shared = [];
   bridge.registerActions({ register: (definition) => shared.push(definition) });
   assert.deepEqual(shared.map((d) => d.name).sort(), ["file_claim", "get_claim_policy", "precheck_meal"]);
-  for (const definition of shared) assert.deepEqual(definition.callerOrigins, [TALLY], definition.name);
+  for (const definition of shared) assert.deepEqual(definition.callerOrigins, definition.effect === "read" ? ["*"] : [TALLY], definition.name);
   const manifest = json("sponsor-lambda", "sites", "sponsor", "agent-manifest.json");
   const network = json("sponsor-lambda", "sites", "sponsor", "sponsor_desk.network.json");
   assert.deepEqual(manifest.allowed_peers, [DESK]);
@@ -65,7 +65,7 @@ test("the rulebook's own assistant uses the MCP server on its own https address"
   const manifest = json("desk-lambda", "sites", "desk", "agent-manifest.json");
   const network = json("desk-lambda", "sites", "desk", "meal_pattern_desk.network.json");
   assert.deepEqual(manifest.allowed_peers, [DESK]);
-  assert.equal(network.tools[0].tools[0].url, `${DESK}/mcp`);
+  assert.equal(network.tools[0].tools.find((t) => typeof t === "object").url, `${DESK}/mcp`);
 });
 
 test("each package holds its own site and service code, and no tests", () => {
@@ -213,7 +213,7 @@ test("a second sponsor is hosted in a folder of the sponsor's address, whole and
   // It shares its actions with the provider's site, which knows it at this address.
   const shared = [];
   (await import(pathToFileURL(join(folder, "bridge", "bridge-actions.js")).href)).registerActions({ register: (action) => shared.push(action) });
-  assert.deepEqual(shared.map((action) => action.callerOrigins), [[TALLY], [TALLY], [TALLY]]);
+  assert.deepEqual(shared.map((action) => action.callerOrigins), shared.map((action) => (action.effect === "read" ? ["*"] : [TALLY])));
   assert.ok(text("tally-lambda", "sites", "tally", "sponsor-link.js").includes(`page: "${SPONSOR}/green-gate/"`));
   // Its pages name the modules to fetch together: the first sponsor's but for the kit's form, in its own folder.
   const linked = (reply) => [...(reply.headers.Link || "").matchAll(/<([^>]+)>; rel="modulepreload"/g)].map((m) => m[1]);

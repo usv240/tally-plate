@@ -105,11 +105,15 @@ test("each site names the other's address the same way", () => {
   assert.doesNotMatch(front.instructions, /filing\.request/);
 });
 
-test("the sponsor shares its actions with one site only, and that site is not itself", () => {
+test("the sponsor shares its public reads with every site, and its claim with one site only, not itself", () => {
   const shared = [];
   registerBridge({ register: (d) => shared.push(d) });
   const sponsorOrigin = tallyManifest.allowed_peers[0];
   for (const action of shared) {
+    if (action.effect === "read") {
+      assert.deepEqual(action.callerOrigins, ["*"], action.name);
+      continue;
+    }
     assert.equal(action.callerOrigins.length, 1);
     assert.notEqual(action.callerOrigins[0], sponsorOrigin);
     assert.notEqual(action.callerOrigins[0], "*");
@@ -128,8 +132,11 @@ const deskFetch = async (url, init) => {
 test("the Desk's own assistant uses the MCP server on the Desk's own origin", () => {
   assert.equal(DESK_MCP, `${DESK_ORIGIN}/mcp`);
   assert.deepEqual(deskManifest.allowed_peers, [DESK_ORIGIN]);
-  assert.equal(deskNetwork.tools.length, 1);
-  assert.equal(deskManifest.actions, undefined);
+  // One agent; the build adds a toolbox entry for each website action.
+  assert.deepEqual(deskNetwork.tools.map((t) => t.name), ["rulebook_assistant", "website_check_meal"]);
+  // Its one page action is the public meal check, which any site may also call through its bridge.
+  assert.deepEqual(deskManifest.actions.agentTools, ["check_meal"]);
+  assert.deepEqual(deskNetwork.tools[0].tools.filter((t) => typeof t === "string"), ["website_check_meal"]);
 });
 
 test("the provider's page names the Desk the same way everywhere, and only its front agent can ask it", () => {

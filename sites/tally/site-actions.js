@@ -6,7 +6,7 @@
 // rules live in one place. Nothing here returns a child's name, birth date or allergy.
 import { App, TallyPage } from "./script.js";
 import { SponsorIndex } from "./sponsor-index.js";
-import { AGE_GROUPS, ITEMS_SCHEMA, MEAL_TYPE_SCHEMA } from "./meal-schema.js";
+import { AGE_GROUPS, ITEMS_SCHEMA, MEAL_TYPE_SCHEMA } from "./shared/meal_check.mjs";
 
 /**
  * Describes the page's operations as actions the agents can call.
