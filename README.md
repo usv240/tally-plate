@@ -119,7 +119,7 @@ git clone --recurse-submodules https://github.com/usv240/tally-plate.git
 
 ```
 npm start               the three sites on this machine
-npm test                about 400 unit tests, the copied files and the three networks
+npm test                461 unit tests, the copied files and the three networks
 npm run test:browser    the whole journey in a real Chrome (start the sites first)
 npm run test:stage1     the organizers' checker on each site (start the sites first)
 ```

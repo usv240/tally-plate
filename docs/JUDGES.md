@@ -80,12 +80,12 @@ On December 28, 2026 (UTC), three real models answered this page's 20 questions 
 
 From the repository's folder, with Node 22 or later and Chrome installed:
 
-| Command | What it runs | Result on December 27, 2026 |
+| Command | What it runs | Result on December 31, 2026 |
 | --- | --- | --- |
-| `npm test` | Unit tests | 450 pass |
+| `npm test` | Unit tests | 461 pass |
 | `npm run test:browser` | Checks in a real Chrome, on the sites served from your machine | 123 pass |
 | `npm run test:stage1` | The organizers' Stage 1 checker, on four sites | PASS on all four |
-| Ten browser suites with the live addresses | The same checks against the hosted sites | 102 pass |
+| Ten browser suites with the live addresses | The same checks against the hosted sites | 102 passed on December 28 |
 
 Run the browser checks with nothing else heavy running on the machine. They wait on real pages, and a busy machine makes them time out.
 

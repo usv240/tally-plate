@@ -573,6 +573,7 @@ details.q > div { padding: 0 24px 24px; max-width: 60ch; font-size: var(--step-b
 .ink-panel { background: var(--ink); color: var(--bg); }
 .field .ink-panel { background: var(--ink); }
 .ink-panel button, .ink-panel .button { background: var(--bg); color: var(--ink); }
+.ink-panel .note { color: inherit; }
 .ink-panel h3 + .statement { margin-bottom: 20px; }
 .ink-panel .amount + p { margin-top: 20px; }
 .panel .row { margin-top: 24px; }

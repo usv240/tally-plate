@@ -21,3 +21,6 @@ submission/
 
 # The second entry has its own repository
 after-the-letter/
+
+# Files an editor tool keeps for itself
+.serena/
