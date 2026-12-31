@@ -113,8 +113,8 @@ export class ActionBridgeClient {
       if (popup) { peer = await openActionWindow(this.url, signal, this.brand); this.popup = peer; }
       else {
         this.frame = document.createElement("iframe");
-        // Rendered but out of sight: Chrome throttles a display:none cross-origin frame, and its
-        // timers and replies can then be held back for tens of seconds.
+        // Kept rendered, out of sight, where the organizers' copy has display:none, so that no
+        // browser treats the frame as unused. In Chrome both were equally fast (December 31, 2026).
         this.frame.style.cssText = "position:fixed;left:-10px;top:0;width:1px;height:1px;border:0;opacity:0;pointer-events:none";
         this.frame.setAttribute("aria-hidden", "true"); this.frame.tabIndex = -1; this.frame.title = "Site action bridge";
         this.frame.sandbox = "allow-scripts allow-same-origin";
